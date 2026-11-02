@@ -1,0 +1,179 @@
+{
+ "title": "It remembers this seller stalled you before, so it escalates sooner",
+ "goal": "I was sold a damaged item and the seller will not refund me. Get this resolved.",
+ "merchant": "TechHub Dubai",
+ "amount": 1299.0,
+ "events": [
+  {
+   "day": 0,
+   "event": "route",
+   "data": {
+    "route": "dubai_consumer_rights",
+    "sector": "retail",
+    "in_dubai": true
+   },
+   "hash": "7a6758b635"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "purchase",
+    "value": "AED 1299 at TechHub Dubai",
+    "status": "verified",
+    "source": "uploaded receipt"
+   },
+   "hash": "7e944a413b"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "damage_on_arrival",
+    "value": "item arrived damaged",
+    "status": "claimed",
+    "source": "user statement"
+   },
+   "hash": "51129d7234"
+  },
+  {
+   "day": 0,
+   "event": "memory_applied",
+   "data": {
+    "merchant": "TechHub Dubai",
+    "past": {
+     "cases": 1,
+     "escalations": 1,
+     "resolved": 1,
+     "days": 16
+    },
+    "note": "this seller needed escalation before, so I will escalate sooner"
+   },
+   "hash": "ae0abc9735"
+  },
+  {
+   "day": 0,
+   "event": "approval_requested",
+   "data": {
+    "kind": "complaint",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     },
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     }
+    ]
+   },
+   "hash": "d79d1aa2ca"
+  },
+  {
+   "day": 0,
+   "event": "sent",
+   "data": {
+    "kind": "complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "Dear TechHub Dubai, I report that the item I purchased for AED 1299 (order ORD-55001) arrived damaged. I request a full refund of AED 1299. Attached: damage_photos, order_email, receipt. Please respond within 5 working days."
+   },
+   "hash": "1747c7eed9"
+  },
+  {
+   "day": 1,
+   "event": "inbound",
+   "data": {
+    "label": "refund_claimed",
+    "text": "Your refund has been processed. Please check with your bank."
+   },
+   "hash": "ec49ef9e1a"
+  },
+  {
+   "day": 5,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "seller says processed; no credit yet",
+    "status": "uncertain",
+    "source": "seller message"
+   },
+   "hash": "4c945c3949"
+  },
+  {
+   "day": 5,
+   "event": "approval_requested",
+   "data": {
+    "kind": "regulator_complaint",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     },
+     {
+      "level": "medium",
+      "label": "formal filing that shares your evidence with a regulator",
+      "snippet": "regulator filing"
+     }
+    ]
+   },
+   "hash": "0610127912"
+  },
+  {
+   "day": 5,
+   "event": "sent",
+   "data": {
+    "kind": "regulator_complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "Complaint against TechHub Dubai, order ORD-55001, amount AED 1299. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1. Attached: damage_photos, order_email, receipt."
+   },
+   "hash": "44e3c0274e"
+  },
+  {
+   "day": 6,
+   "event": "inbound",
+   "data": {
+    "label": "refund_claimed",
+    "text": "[Portal] Case accepted. Seller reply: We apologise for the inconvenience. Your refund of AED 1299 has been processed and will be credited shortly."
+   },
+   "hash": "c400083262"
+  },
+  {
+   "day": 11,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "AED 1299 credited",
+    "status": "verified",
+    "source": "bank ledger"
+   },
+   "hash": "be42bce950"
+  },
+  {
+   "day": 11,
+   "event": "closed",
+   "data": {
+    "outcome": "resolved",
+    "why": "credit seen after escalation"
+   },
+   "hash": "8bcbd59e08"
+  }
+ ],
+ "outcome": "resolved",
+ "days": 11,
+ "interventions": 2,
+ "chain_valid": true,
+ "casefile": "# Case file: order ORD-55001\n\n- Merchant: TechHub Dubai\n- Amount: AED 1299\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 1299 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| AED 1299 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## Timeline\n\n- Day 0: used past experience with this seller to escalate sooner\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear TechHub Dubai, I report that the item I purchased for AED 1299 (order ORD-55001) arrived damaged. I request a full refund of AED 1299. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as refund claimed): \"Your refund has been processed. Please check with your bank.\"\n- Day 5: sent **regulator_complaint** with damage_photos, order_email, receipt: \"Complaint against TechHub Dubai, order ORD-55001, amount AED 1299. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1. Attached: damage_photos, order_email, receipt.\"\n- Day 6: received a reply (read as refund claimed): \"[Portal] Case accepted. Seller reply: We apologise for the inconvenience. Your refund of AED 1299 has been processed and will be credited shortly.\"\n- Day 11: closed: credit seen after escalation\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 13\n- Chain valid: True\n- Final hash: `8bcbd59e08c9d928267650f1d1c37fdf055b53f5bc36733f6ad13c84a157aaae`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+}

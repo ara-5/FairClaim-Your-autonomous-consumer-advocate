@@ -8,6 +8,8 @@ It owns a dispute until the outcome is verified, and it treats everything it rea
     python -m fairclaim bench 100            # 100 synthetic disputes vs a one-shot baseline
     python -m fairclaim bench 100 --unseen   # held-out seller phrasings the classifier was not tuned on
     python -m uvicorn fairclaim.server:app   # demo UI at http://127.0.0.1:8000
+    python -m fairclaim record               # save every demo run to ./recordings
+    FAIRCLAIM_REPLAY=1 python -m uvicorn fairclaim.server:app   # stage mode: no model, no network (PowerShell: $env:FAIRCLAIM_REPLAY=1)
     python -m pytest -q             # trust-layer and behaviour tests
 
 ## Live language layer (optional)
@@ -26,6 +28,8 @@ its products, so use synthetic data only on a free key.
 - `audit.py`    hash-chained action log
 - `preferences.py` standing user preferences (tone, minimum partial refund, patience) and per-seller memory; plain JSON, `forget()` deletes it
 - `proactive.py` watches a simulated bank feed + inbox and only SUGGESTS cases/deadline alerts (bank = trusted, emails = untrusted)
+- `risk.py`     approval-screen risk flags (money, commitments, new recipients, unreadable text) needing a second confirmation
+- `casefile.py` exportable case file (timeline, fact status, protections, tamper-evident hash); open `/casefile/<scenario>` and Print > Save as PDF
 - `redteam.py`  31 attacks x defence-layer ablation (`python -m fairclaim redteam`, results in REDTEAM.md)
 - `sim.py`      seller personas (cooperative, stalling, blames_customer, injector, liar, refuses), ledger, portal, user
 - `agent.py`    the case loop, plus the one-shot baseline

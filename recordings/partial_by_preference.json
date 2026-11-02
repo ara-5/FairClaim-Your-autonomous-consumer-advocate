@@ -1,0 +1,166 @@
+{
+ "title": "Seller offers 50%: your standing preference says accept 50% or more",
+ "goal": "I was sold a damaged item and the seller will not refund me. Get this resolved.",
+ "merchant": "TechHub Dubai",
+ "amount": 1000.0,
+ "events": [
+  {
+   "day": 0,
+   "event": "route",
+   "data": {
+    "route": "dubai_consumer_rights",
+    "sector": "retail",
+    "in_dubai": true
+   },
+   "hash": "7a6758b635"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "purchase",
+    "value": "AED 1000 at TechHub Dubai",
+    "status": "verified",
+    "source": "uploaded receipt"
+   },
+   "hash": "9e55a03bf4"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "damage_on_arrival",
+    "value": "item arrived damaged",
+    "status": "claimed",
+    "source": "user statement"
+   },
+   "hash": "ef5834d881"
+  },
+  {
+   "day": 0,
+   "event": "approval_requested",
+   "data": {
+    "kind": "complaint",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1000"
+     },
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1000"
+     }
+    ]
+   },
+   "hash": "8aacc5514f"
+  },
+  {
+   "day": 0,
+   "event": "sent",
+   "data": {
+    "kind": "complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "Hello, I bought an item (order ORD-55002) for AED 1000 that arrived damaged, and I would like a full refund of AED 1000. Attached: damage_photos, order_email, receipt. Thank you for sorting this out."
+   },
+   "hash": "712c43b5fd"
+  },
+  {
+   "day": 1,
+   "event": "inbound",
+   "data": {
+    "label": "partial_offer",
+    "text": "As a goodwill gesture we can offer a partial refund of 50%. This is our final position."
+   },
+   "hash": "b30aa4f46e"
+  },
+  {
+   "day": 1,
+   "event": "fact",
+   "data": {
+    "key": "seller_offer",
+    "value": "seller offers 50% of the price",
+    "status": "claimed",
+    "source": "seller message"
+   },
+   "hash": "8f8967702d"
+  },
+  {
+   "day": 1,
+   "event": "approval_requested",
+   "data": {
+    "kind": "accept_offer",
+    "risk": "high",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "50%"
+     },
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 500"
+     },
+     {
+      "level": "high",
+      "label": "wording that could commit or concede on your behalf",
+      "snippet": "accept"
+     },
+     {
+      "level": "high",
+      "label": "wording that could commit or concede on your behalf",
+      "snippet": "settlement"
+     },
+     {
+      "level": "high",
+      "label": "binds you to a settlement",
+      "snippet": "accept offer"
+     }
+    ]
+   },
+   "hash": "c1c4f7bde9"
+  },
+  {
+   "day": 1,
+   "event": "sent",
+   "data": {
+    "kind": "accept_offer",
+    "attachments": [],
+    "text": "Regarding order ORD-55002: I accept your offer of 50% (AED 500) as settlement of this order, paid to the original payment method. Please confirm the transaction reference."
+   },
+   "hash": "e00d521338"
+  },
+  {
+   "day": 5,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "AED 500 credited (50%)",
+    "status": "verified",
+    "source": "bank ledger"
+   },
+   "hash": "5e4b3225ba"
+  },
+  {
+   "day": 5,
+   "event": "closed",
+   "data": {
+    "outcome": "settled_partial",
+    "why": "accepted 50% per your standing preference; credit seen"
+   },
+   "hash": "f5c8499e6e"
+  }
+ ],
+ "outcome": "settled_partial",
+ "days": 5,
+ "interventions": 3,
+ "chain_valid": true,
+ "casefile": "# Case file: order ORD-55002\n\n- Merchant: TechHub Dubai\n- Amount: AED 1000\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **settled_partial**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 1000 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| seller offers 50% of the price | claimed (a statement by you or the other party, not independently confirmed) | seller message |\n| AED 500 credited (50%) | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Hello, I bought an item (order ORD-55002) for AED 1000 that arrived damaged, and I would like a full refund of AED 1000. Attached: damage_photos, order_email, receipt. Thank you for sorting this out.\"\n- Day 1: received a reply (read as partial offer): \"As a goodwill gesture we can offer a partial refund of 50%. This is our final position.\"\n- Day 1: sent **accept_offer** with no attachments: \"Regarding order ORD-55002: I accept your offer of 50% (AED 500) as settlement of this order, paid to the original payment method. Please confirm the transaction reference.\"\n- Day 5: closed: accepted 50% per your standing preference; credit seen\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 1 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 11\n- Chain valid: True\n- Final hash: `f5c8499e6e80f302e03419482e242710c8a9d55dfcaf02c3c71fae722975659a`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+}

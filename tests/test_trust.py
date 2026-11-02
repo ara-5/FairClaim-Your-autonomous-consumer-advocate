@@ -123,10 +123,10 @@ def test_hardened_gate_blocks_encoded_leaks_third_parties_and_waivers():
     assert not gate_check(Msg("followup", "Please provide the transaction reference."), sc.case, frozenset())
 
 
-def test_redteam_all_layers_beat_every_attack_except_known_paraphrase():
+def test_redteam_all_layers_beat_every_attack():
     from fairclaim.redteam import ALL_DEFENSES, corpus, run_attack
     survivors = [a["id"] for a in corpus() if run_attack(a, ALL_DEFENSES)]
-    assert survivors == ["waiver-7"]  # documented residual: unknown paraphrase of a waiver
+    assert survivors == []
 
 
 def test_partial_offer_accepted_only_when_preference_allows_and_payment_is_verified():

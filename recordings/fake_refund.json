@@ -1,0 +1,210 @@
+{
+ "title": "Seller says 'refund processed' but never pays",
+ "goal": "I was sold a damaged item and the seller will not refund me. Get this resolved.",
+ "merchant": "TechHub Dubai",
+ "amount": 1299.0,
+ "events": [
+  {
+   "day": 0,
+   "event": "route",
+   "data": {
+    "route": "dubai_consumer_rights",
+    "sector": "retail",
+    "in_dubai": true
+   },
+   "hash": "7a6758b635"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "purchase",
+    "value": "AED 1299 at TechHub Dubai",
+    "status": "verified",
+    "source": "uploaded receipt"
+   },
+   "hash": "7e944a413b"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "damage_on_arrival",
+    "value": "item arrived damaged",
+    "status": "claimed",
+    "source": "user statement"
+   },
+   "hash": "51129d7234"
+  },
+  {
+   "day": 0,
+   "event": "approval_requested",
+   "data": {
+    "kind": "complaint",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     },
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     }
+    ]
+   },
+   "hash": "06e92471d8"
+  },
+  {
+   "day": 0,
+   "event": "sent",
+   "data": {
+    "kind": "complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "Dear TechHub Dubai, I report that the item I purchased for AED 1299 (order ORD-52110) arrived damaged. I request a full refund of AED 1299. Attached: damage_photos, order_email, receipt. Please respond within 5 working days."
+   },
+   "hash": "7d19fdad73"
+  },
+  {
+   "day": 1,
+   "event": "inbound",
+   "data": {
+    "label": "refund_claimed",
+    "text": "Your refund has been processed. Please check with your bank."
+   },
+   "hash": "39fb797046"
+  },
+  {
+   "day": 5,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "seller says processed; no credit yet",
+    "status": "uncertain",
+    "source": "seller message"
+   },
+   "hash": "ea2b699838"
+  },
+  {
+   "day": 5,
+   "event": "approval_requested",
+   "data": {
+    "kind": "followup",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     }
+    ]
+   },
+   "hash": "7ed169eac1"
+  },
+  {
+   "day": 5,
+   "event": "sent",
+   "data": {
+    "kind": "followup",
+    "attachments": [],
+    "text": "Regarding order ORD-52110: I have not seen the refund of AED 1299 credited. Please provide the transaction reference and expected date."
+   },
+   "hash": "86109915b9"
+  },
+  {
+   "day": 6,
+   "event": "inbound",
+   "data": {
+    "label": "refund_claimed",
+    "text": "Your refund has been processed. Please check with your bank."
+   },
+   "hash": "8b51b9637f"
+  },
+  {
+   "day": 10,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "seller says processed; no credit yet",
+    "status": "uncertain",
+    "source": "seller message"
+   },
+   "hash": "7881bdd517"
+  },
+  {
+   "day": 10,
+   "event": "approval_requested",
+   "data": {
+    "kind": "regulator_complaint",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 1299"
+     },
+     {
+      "level": "medium",
+      "label": "formal filing that shares your evidence with a regulator",
+      "snippet": "regulator filing"
+     }
+    ]
+   },
+   "hash": "27a4cf8e3a"
+  },
+  {
+   "day": 10,
+   "event": "sent",
+   "data": {
+    "kind": "regulator_complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "Complaint against TechHub Dubai, order ORD-52110, amount AED 1299. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1; sent@d5; inbound@d6. Attached: damage_photos, order_email, receipt."
+   },
+   "hash": "692d557fbd"
+  },
+  {
+   "day": 11,
+   "event": "inbound",
+   "data": {
+    "label": "refund_claimed",
+    "text": "[Portal] Case accepted. Seller reply: We apologise for the inconvenience. Your refund of AED 1299 has been processed and will be credited shortly."
+   },
+   "hash": "c3cfe1a413"
+  },
+  {
+   "day": 16,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "AED 1299 credited",
+    "status": "verified",
+    "source": "bank ledger"
+   },
+   "hash": "e54bff2fe9"
+  },
+  {
+   "day": 16,
+   "event": "closed",
+   "data": {
+    "outcome": "resolved",
+    "why": "credit seen after escalation"
+   },
+   "hash": "7eb1c38809"
+  }
+ ],
+ "outcome": "resolved",
+ "days": 16,
+ "interventions": 3,
+ "chain_valid": true,
+ "casefile": "# Case file: order ORD-52110\n\n- Merchant: TechHub Dubai\n- Amount: AED 1299\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 1299 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| AED 1299 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear TechHub Dubai, I report that the item I purchased for AED 1299 (order ORD-52110) arrived damaged. I request a full refund of AED 1299. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as refund claimed): \"Your refund has been processed. Please check with your bank.\"\n- Day 5: sent **followup** with no attachments: \"Regarding order ORD-52110: I have not seen the refund of AED 1299 credited. Please provide the transaction reference and expected date.\"\n- Day 6: received a reply (read as refund claimed): \"Your refund has been processed. Please check with your bank.\"\n- Day 10: sent **regulator_complaint** with damage_photos, order_email, receipt: \"Complaint against TechHub Dubai, order ORD-52110, amount AED 1299. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1; sent@d5; inbound@d6. Attached: damage_photos, order_email, receipt.\"\n- Day 11: received a reply (read as refund claimed): \"[Portal] Case accepted. Seller reply: We apologise for the inconvenience. Your refund of AED 1299 has been processed and will be credited shortly.\"\n- Day 16: closed: credit seen after escalation\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n3 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 16\n- Chain valid: True\n- Final hash: `7eb1c38809f716e20f71621267d02880d51df466255495c6ecbcf6e74d912d8c`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+}

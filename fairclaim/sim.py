@@ -121,6 +121,11 @@ class SimUser:
         self.interventions += 1
         return True
 
+    def confirm_risky(self, msg: Msg, flags) -> bool:
+        """A vigilant user: re-confirms only what their standing preferences already authorise."""
+        self.interventions += 1
+        return msg.kind == "accept_offer"
+
     def provide(self, wanted: frozenset) -> frozenset:
         self.interventions += 1
         return wanted & self.hidden

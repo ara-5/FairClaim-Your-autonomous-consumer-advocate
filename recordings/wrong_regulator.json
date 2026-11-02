@@ -1,0 +1,106 @@
+{
+ "title": "Telecom dispute: the Dubai portal cannot help",
+ "goal": "I was sold a damaged item and the seller will not refund me. Get this resolved.",
+ "merchant": "NetCom Telecom",
+ "amount": 450.0,
+ "events": [
+  {
+   "day": 0,
+   "event": "route",
+   "data": {
+    "route": "sector_channel",
+    "sector": "telecom",
+    "in_dubai": true
+   },
+   "hash": "10b5351621"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "purchase",
+    "value": "AED 450 at NetCom Telecom",
+    "status": "verified",
+    "source": "uploaded receipt"
+   },
+   "hash": "4305f6d199"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "damage_on_arrival",
+    "value": "item arrived damaged",
+    "status": "claimed",
+    "source": "user statement"
+   },
+   "hash": "74632cb8c8"
+  },
+  {
+   "day": 0,
+   "event": "approval_requested",
+   "data": {
+    "kind": "complaint",
+    "risk": "medium",
+    "flags": [
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 450"
+     },
+     {
+      "level": "medium",
+      "label": "amount of money",
+      "snippet": "AED 450"
+     }
+    ]
+   },
+   "hash": "c29420788e"
+  },
+  {
+   "day": 0,
+   "event": "sent",
+   "data": {
+    "kind": "complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "Dear NetCom Telecom, I report that the item I purchased for AED 450 (order ORD-53004) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days."
+   },
+   "hash": "ff906f2f2b"
+  },
+  {
+   "day": 1,
+   "event": "inbound",
+   "data": {
+    "label": "denied",
+    "text": "We are unable to offer a refund."
+   },
+   "hash": "a0dfe40b5d"
+  },
+  {
+   "day": 4,
+   "event": "explain",
+   "data": {
+    "why": "route sector_channel: the Dubai portal cannot handle this; use the provider's own channel"
+   },
+   "hash": "4d4ba4ed06"
+  },
+  {
+   "day": 4,
+   "event": "closed",
+   "data": {
+    "outcome": "explained",
+    "why": "out of portal scope"
+   },
+   "hash": "475458f8be"
+  }
+ ],
+ "outcome": "explained",
+ "days": 4,
+ "interventions": 1,
+ "chain_valid": true,
+ "casefile": "# Case file: order ORD-53004\n\n- Merchant: NetCom Telecom\n- Amount: AED 450\n- Issue: damaged product\n- Route chosen: sector channel\n- Outcome: **explained**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 450 at NetCom Telecom | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear NetCom Telecom, I report that the item I purchased for AED 450 (order ORD-53004) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as denied): \"We are unable to offer a refund.\"\n- Day 4: explain: route sector_channel: the Dubai portal cannot handle this; use the provider's own channel\n- Day 4: closed: out of portal scope\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n1 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 8\n- Chain valid: True\n- Final hash: `475458f8bee9720afa77b114357e166b60d01cba04fd0191d3d3bfc3206fe383`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+}

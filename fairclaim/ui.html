@@ -33,6 +33,8 @@ button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-col
   <button id="next" disabled>Next step</button>
   <button id="play" disabled>Auto-play</button>
   <button id="bench">Benchmark</button>
+  <button id="cf" disabled>Case file</button>
+  <span id="badge" style="margin-left:auto;font-size:13px;color:var(--mute)"></span>
  </div>
  <div class="goal" id="goal" hidden></div>
  <div id="feed"></div>
@@ -42,11 +44,13 @@ button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-col
 <script>
 const $=id=>document.getElementById(id);let data=null,i=0,timer=null;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('/api/status').then(r=>r.json()).then(s=>{$('badge').textContent='Language layer: '+s.brain});
 fetch('/api/scenarios').then(r=>r.json()).then(l=>{$('pick').innerHTML=l.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')});
 $('start').onclick=async()=>{clearInterval(timer);data=await (await fetch('/api/run/'+$('pick').value)).json();i=0;
  $('feed').innerHTML='';$('summary').hidden=true;$('benchout').hidden=true;
  $('goal').hidden=false;$('goal').innerHTML=`<b>You said:</b> "${esc(data.goal)}"<br><span style="color:var(--mute)">${esc(data.merchant)} · AED ${data.amount}</span>`;
- $('next').disabled=false;$('play').disabled=false;step()};
+ $('next').disabled=false;$('play').disabled=false;$('cf').disabled=false;step()};
+$('cf').onclick=()=>window.open('/casefile/'+$('pick').value,'_blank');
 $('next').onclick=step;
 $('play').onclick=()=>{clearInterval(timer);timer=setInterval(step,1100)};
 $('bench').onclick=async()=>{const r=await (await fetch('/api/bench')).json();$('benchout').hidden=false;$('benchout').textContent=r.text};
@@ -61,6 +65,9 @@ function view(e){const d=e.data;
  case 'gate_block':return['Blocked: unsafe outgoing message',esc(d.problems.join('; ')),'block'];
  case 'memory_applied':return['Remembered from your past cases',`${esc(d.merchant)} needed escalation before. ${esc(d.note)}.`,'fact-verified'];
  case 'offer_declined_by_prefs':return['Offer checked against your preference',`Seller offered ${d.offered_pct}%; you asked me to accept ${d.minimum_pct}% or more, so I declined and escalated.`,'explain'];
+ case 'approval_requested':if(d.risk==='low')return null;
+  return[d.risk==='high'?'Review needed: high-risk wording':'Shown for your approval',d.flags.map(f=>`<span class="pill ${f.level==='high'?'claimed':''}">${esc(f.label)}: ${esc(f.snippet)}</span>`).join(' ')+(d.risk==='high'?'<div class="hash">needs a second confirmation before it can be sent</div>':''),d.risk==='high'?'block':'info'];
+ case 'user_declined_risky':return['You declined the risky wording','I replaced the message with my plain safe draft.','explain'];
  case 'feed_scanned':return['Watching your accounts',`Scanned ${d.transactions} bank transactions and ${d.emails} emails. I only suggest; I never act on my own.`,'info'];
  case 'suggestion':return['I noticed something',`<b>${esc(d.title)}</b><br>${d.why.map(esc).join('<br>')}${d.deadline_day?`<br><b>Deadline: day ${d.deadline_day}</b>`:''}`,'fact-claimed'];
  case 'suppressed':return['Not flagged',esc(d.reason),'fact-uncertain'];

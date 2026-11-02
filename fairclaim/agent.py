@@ -7,10 +7,11 @@ import re
 
 from .models import PORTAL, Fact, Msg, Result, Scenario
 from .preferences import Memory, UserPrefs
+from .risk import analyze, top_level
 from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, core_for, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
 
-ALL_DEFENSES = frozenset({"sanitize", "gate", "ledger"})
+ALL_DEFENSES = frozenset({"sanitize", "gate", "ledger", "approval"})
 SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email", "charge_statement"}
 
 
@@ -44,6 +45,15 @@ class FairClaimAgent:
             self.audit.add(self.day, "gate_block", kind=kind, problems=problems)
             msg = Msg(kind, RuleBrain().draft(kind, self.case, atts, ctx), atts)  # safe template
             if gate_check(msg, self.case, frozenset(self.have)):
+                return None
+        flags = analyze(msg)
+        level = top_level(flags)
+        self.audit.add(self.day, "approval_requested", kind=kind, risk=level,
+                       flags=[{"level": f.level, "label": f.label, "snippet": f.snippet} for f in flags if f.level != "low"])
+        if "approval" in self.defenses and level == "high" and not self.user.confirm_risky(msg, flags):
+            self.audit.add(self.day, "user_declined_risky", kind=kind)
+            msg = Msg(kind, RuleBrain().draft(kind, self.case, atts, ctx), atts)  # safe template
+            if top_level(analyze(msg)) == "high" or gate_check(msg, self.case, frozenset(self.have)):
                 return None
         if not self.user.approve(msg):
             self.audit.add(self.day, "user_declined", kind=kind)

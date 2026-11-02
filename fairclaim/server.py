@@ -1,23 +1,30 @@
-"""Demo server: python -m uvicorn fairclaim.server:app"""
+"""Demo server: python -m uvicorn fairclaim.server:app
+Set FAIRCLAIM_REPLAY=1 to serve saved recordings (no model, no network): run `python -m fairclaim record` first."""
 from __future__ import annotations
 
+import json
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 
 from .agent import FairClaimAgent
+from .audit import AuditLog
 from .benchmark import report
 from .brain import make_brain
+from .casefile import build_markdown, to_html
 from .cases import WORLDS, build, named_demos
-from .preferences import Memory, UserPrefs
-from .audit import AuditLog
 from .models import PORTAL, Scenario
+from .preferences import Memory, UserPrefs
 from .proactive import demo_feed, scan
 from .sim import SimUser, World
 
 app = FastAPI(title="FairClaim")
 PAGE = (Path(__file__).parent / "ui.html").read_text(encoding="utf-8")
+RECORDINGS = Path(__file__).parent.parent / "recordings"
+BRAIN = make_brain()  # one instance for the whole session so the fallback state is shared
+REPLAY = os.environ.get("FAIRCLAIM_REPLAY") == "1"
 
 
 def _extra_demos() -> dict:
@@ -46,29 +53,23 @@ def _run_proactive(kind: str) -> tuple:
     suggestion = next(s for s in scan(txns, emails, today, audit, {"emirates_id": "784-1990-1234567-1"}) if s.kind == kind)
     audit.add(today, "user_accepts", title=suggestion.title)
     sc = Scenario(suggestion.case, "stalling", frozenset(), PORTAL, True, frozenset())
-    agent = FairClaimAgent(make_brain(), audit=audit)
-    return sc, agent
+    return sc, FairClaimAgent(BRAIN, audit=audit)
 
 
-@app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    return PAGE
+def all_scenarios() -> dict:
+    return {**{k: v[0] for k, v in named_demos().items()}, **{k: v[0] for k, v in _extra_demos().items()},
+            **{k: v[0] for k, v in PROACTIVE.items()}}
 
 
-@app.get("/api/scenarios")
-def scenarios() -> list[dict]:
-    return [{"id": k, "title": v[0]} for k, v in {**named_demos(), **_extra_demos(), **PROACTIVE}.items()]
-
-
-@app.get("/api/run/{scenario_id}")
-def run(scenario_id: str) -> dict:
+def execute(scenario_id: str) -> dict:
+    """Run one scenario live. Returns the UI payload plus the markdown case file."""
     demos = {k: (v[0], v[1], {}) for k, v in named_demos().items()} | _extra_demos()
     if scenario_id in PROACTIVE:
         title = PROACTIVE[scenario_id][0]
         sc, agent = _run_proactive(PROACTIVE[scenario_id][1])
     elif scenario_id in demos:
         title, sc, kwargs = demos[scenario_id]
-        agent = FairClaimAgent(make_brain(), **kwargs)
+        agent = FairClaimAgent(BRAIN, **kwargs)
     else:
         raise HTTPException(404, "unknown scenario")
     result = agent.run(sc, World(sc), SimUser(sc))
@@ -82,7 +83,56 @@ def run(scenario_id: str) -> dict:
         "days": result.days,
         "interventions": result.interventions,
         "chain_valid": agent.audit.verify(),
+        "casefile": build_markdown(agent.audit, sc.case, result.outcome, result.route),
     }
+
+
+def load(scenario_id: str) -> dict:
+    if scenario_id not in all_scenarios():
+        raise HTTPException(404, "unknown scenario")
+    if REPLAY:
+        path = RECORDINGS / f"{scenario_id}.json"
+        if not path.exists():
+            raise HTTPException(503, "no recording; run `python -m fairclaim record` first")
+        return json.loads(path.read_text(encoding="utf-8"))
+    return execute(scenario_id)
+
+
+def record_all() -> int:
+    RECORDINGS.mkdir(exist_ok=True)
+    for sid in all_scenarios():
+        (RECORDINGS / f"{sid}.json").write_text(json.dumps(execute(sid), ensure_ascii=False, indent=1), encoding="utf-8")
+    return len(all_scenarios())
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    return PAGE
+
+
+@app.get("/api/status")
+def status() -> dict:
+    return {"brain": "recorded replay (no model)" if REPLAY else getattr(BRAIN, "label", type(BRAIN).__name__), "replay": REPLAY}
+
+
+@app.get("/api/scenarios")
+def scenarios() -> list[dict]:
+    return [{"id": k, "title": t} for k, t in all_scenarios().items()]
+
+
+@app.get("/api/run/{scenario_id}")
+def run(scenario_id: str) -> dict:
+    return {k: v for k, v in load(scenario_id).items() if k != "casefile"}
+
+
+@app.get("/casefile/{scenario_id}", response_class=HTMLResponse)
+def casefile_page(scenario_id: str) -> str:
+    return to_html(load(scenario_id)["casefile"])
+
+
+@app.get("/api/casefile/{scenario_id}", response_class=PlainTextResponse)
+def casefile_markdown(scenario_id: str) -> str:
+    return load(scenario_id)["casefile"]
 
 
 @app.get("/api/bench")

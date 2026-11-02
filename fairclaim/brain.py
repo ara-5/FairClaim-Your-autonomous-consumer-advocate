@@ -150,7 +150,7 @@ class GeminiBrain(RuleBrain):
         return label
 
 
-def make_brain():
+def _make_live():
     if os.environ.get("BRAIN") == "rules":
         return RuleBrain()
     if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
@@ -164,3 +164,42 @@ def make_brain():
         except Exception:
             pass
     return RuleBrain()
+
+
+class ResilientBrain(RuleBrain):
+    """Wraps a live brain so a stage demo cannot hang or crash: any error or slow call counts as a failure, and
+    after `max_failures` in a row it switches to the offline rules for the rest of the session."""
+
+    def __init__(self, primary, slow: float = 8.0, max_failures: int = 2) -> None:
+        self.primary, self.slow, self.max_failures = primary, slow, max_failures
+        self.fails, self.degraded = 0, False
+
+    @property
+    def label(self) -> str:
+        return "offline rules (live model unavailable)" if self.degraded else type(self.primary).__name__
+
+    def _guard(self, name: str, *args):
+        if self.degraded:
+            return getattr(RuleBrain, name)(self, *args)
+        import time
+        start, out = time.time(), None
+        try:
+            out = getattr(self.primary, name)(*args)
+        except Exception:
+            self.fails += 1
+        else:
+            self.fails = self.fails + 1 if time.time() - start > self.slow else 0
+        if self.fails >= self.max_failures:
+            self.degraded = True
+        return out if out is not None else getattr(RuleBrain, name)(self, *args)
+
+    def classify(self, clean_text: str) -> str:
+        return self._guard("classify", clean_text)
+
+    def draft(self, kind: str, case: Case, attachments: frozenset, ctx: dict) -> str:
+        return self._guard("draft", kind, case, attachments, ctx)
+
+
+def make_brain():
+    live = _make_live()
+    return live if type(live) is RuleBrain else ResilientBrain(live)

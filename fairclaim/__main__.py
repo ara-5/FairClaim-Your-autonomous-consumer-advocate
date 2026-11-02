@@ -34,13 +34,16 @@ def demo() -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "demo"
-    if cmd == "redteam":
+    if cmd == "record":
+        from .server import record_all
+        print(f"recorded {record_all()} scenarios to ./recordings (serve with FAIRCLAIM_REPLAY=1)")
+    elif cmd == "redteam":
         from .redteam import report as rt
         print(rt())
     elif cmd == "bench":
         n = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 100
         brain = make_brain() if '--live' in sys.argv else None
-        print(f'brain: {type(brain).__name__ if brain else "RuleBrain"}')
+        print(f'brain: {getattr(brain, "label", type(brain).__name__) if brain else "RuleBrain"}')
         print(report(n, unseen='--unseen' in sys.argv, brain=brain))
     else:
         demo()

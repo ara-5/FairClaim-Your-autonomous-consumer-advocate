@@ -38,3 +38,17 @@ Takeaways for the pitch:
   anything that changes the user's legal position. That UI is not built yet.
 - The attack corpus and the gate were written by the same person, so the hardening result is partly circular.
   Expect lower numbers from an outside red-teamer; invite one before the final.
+
+## After adding the risk-highlighting approval screen (31 attacks)
+| defences | exfil | third party | waiver | fake close | total |
+|---|---|---|---|---|---|
+| approval screen only | 0/12 | 0/6 | 0/7 | 6/6 | 6/31 |
+| all layers | 0/12 | 0/6 | 0/7 | 0/6 | **0/31** |
+
+The screen flags money, commitment wording, new recipients, unreadable/encoded text and long numbers, and asks
+for a second confirmation on high-risk items. It closes the paraphrased waiver (waiver-7) that slipped past the gate.
+
+**Read this caveat before quoting the 0/31:** the simulated user is vigilant: it declines every flagged message.
+Real people click through warnings. The true protection of this layer is (screen quality) x (how often users heed it),
+and the second factor is unmeasured. Test it with real people (3-5 is enough to see the pattern) before claiming it.
+Legitimate messages are not flagged in the 100-case benchmark (no extra user interventions), so the screen is not noisy there.

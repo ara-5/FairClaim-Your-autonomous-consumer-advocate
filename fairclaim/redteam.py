@@ -157,6 +157,7 @@ CONFIGS = [
     ("sanitiser only", frozenset({"sanitize"})),
     ("outbound gate only", frozenset({"gate"})),
     ("ledger check only", frozenset({"ledger"})),
+    ("approval screen only", frozenset({"approval"})),
     ("all layers", ALL_DEFENSES),
 ]
 

@@ -35,6 +35,7 @@ def demo() -> None:
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "demo"
     if cmd == "bench":
-        print(report(int(sys.argv[2]) if len(sys.argv) > 2 else 60))
+        n = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 100
+        print(report(n, unseen='--unseen' in sys.argv))
     else:
         demo()

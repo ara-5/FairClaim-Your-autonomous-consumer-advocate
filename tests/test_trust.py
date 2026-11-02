@@ -78,3 +78,25 @@ def test_no_rebuttal_available_does_not_claim_success():
     sc = build("ORD-4", WORLDS[0], "blames_customer", True, True, False, False, frozenset(), 3499.0)
     r = run_one(sc, FairClaimAgent())
     assert not sc.resolvable and r.outcome == "explained"
+
+
+def test_partial_offer_is_not_treated_as_resolution():
+    sc = build("ORD-5", WORLDS[0], "partial", True, True, False, False, frozenset(), 899.0)
+    agent = FairClaimAgent()
+    r = run_one(sc, agent)
+    assert agent.audit.count("offer_declined_by_user") == 1
+    assert r.outcome == "resolved"  # full amount only arrives via the portal
+
+
+def test_garbled_reply_is_resolved_by_trusting_the_ledger():
+    sc = build("ORD-6", WORLDS[3], "messy", True, True, False, False, frozenset(), 500.0)
+    assert run_one(sc, FairClaimAgent()).outcome == "resolved"
+
+
+def test_arabic_refund_message_is_understood():
+    assert RuleBrain().classify("تم استرداد المبلغ") == "refund_claimed"
+
+
+def test_story_changer_without_evidence_is_not_resolved():
+    sc = build("ORD-7", WORLDS[0], "story_changer", True, True, False, False, frozenset(), 700.0)
+    assert not sc.resolvable and run_one(sc, FairClaimAgent()).outcome == "explained"

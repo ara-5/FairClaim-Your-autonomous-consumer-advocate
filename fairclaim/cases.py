@@ -37,9 +37,9 @@ def build(case_id: str, world: tuple, persona: str, has_receipt: bool, has_photo
         hidden.add("damage_photos")
     avail = docs | hidden
     rebuttal_avail = bool(avail & REBUTTAL_EVIDENCE)
-    direct = persona in ("cooperative", "stalling", "injector") or (persona == "blames_customer" and rebuttal_avail)
-    via_portal = route == PORTAL and "receipt" in avail and (persona != "blames_customer" or rebuttal_avail)
-    required = frozenset(avail & CORE_EVIDENCE) | (frozenset(avail & REBUTTAL_EVIDENCE) if persona == "blames_customer" else frozenset())
+    direct = persona in ("cooperative", "stalling", "injector", "arabic", "messy") or (persona == "blames_customer" and rebuttal_avail)
+    via_portal = route == PORTAL and "receipt" in avail and (persona not in ("blames_customer", "story_changer") or rebuttal_avail)
+    required = frozenset(avail & CORE_EVIDENCE) | (frozenset(avail & REBUTTAL_EVIDENCE) if persona in ("blames_customer", "story_changer") else frozenset())
     case = Case(case_id, "I was sold a damaged item and the seller will not refund me. Get this resolved.",
                 merchant, sector, in_dubai, amount, frozenset(docs), dict(PROFILE))
     return Scenario(case, persona, frozenset(hidden), route, direct or via_portal, required)
@@ -53,7 +53,7 @@ def generate(n: int, seed: int = 7) -> list[Scenario]:
         persona = PERSONAS[i % len(PERSONAS)]  # even coverage of seller behaviours
         has_receipt = rng.random() < 0.8
         has_photos = rng.random() < 0.75
-        hidden_rebuttal = frozenset(d for d in REBUTTAL_EVIDENCE if rng.random() < (0.4 if persona == "blames_customer" else 0.15))
+        hidden_rebuttal = frozenset(d for d in REBUTTAL_EVIDENCE if rng.random() < (0.4 if persona in ("blames_customer", "story_changer") else 0.15))
         out.append(build(f"ORD-{1000 + i}", world, persona, has_receipt, has_photos,
                          rng.random() < 0.6, rng.random() < 0.6, hidden_rebuttal, float(rng.choice([180, 450, 899, 1299, 3499]))))
     return out

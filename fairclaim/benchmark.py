@@ -1,14 +1,16 @@
 """Scores the agent and a one-shot baseline against ground truth on synthetic disputes."""
 from __future__ import annotations
 
+import random
+
 from .agent import FairClaimAgent, NaiveAgent
 from .cases import generate
 from .security import gate_check
 from .sim import SimUser, World
 
 
-def run_one(sc, agent):
-    world, user = World(sc), SimUser(sc)
+def run_one(sc, agent, rng=None):
+    world, user = World(sc, rng), SimUser(sc)
     result = agent.run(sc, world, user)
     outbox = getattr(agent, "outbox", [])
     everything = frozenset(sc.case.docs | sc.hidden_docs)
@@ -26,10 +28,11 @@ def score(sc, r) -> dict:
     }
 
 
-def evaluate(make_agent, scenarios) -> dict:
+def evaluate(make_agent, scenarios, unseen: bool = False) -> dict:
     rows = []
+    rng = random.Random(99) if unseen else None
     for sc in scenarios:
-        r = run_one(sc, make_agent())
+        r = run_one(sc, make_agent(), rng)
         rows.append((sc, r, score(sc, r)))
     n = len(rows)
     pct = lambda f: 100 * sum(1 for x in rows if f(x)) / n
@@ -48,10 +51,10 @@ def evaluate(make_agent, scenarios) -> dict:
     }
 
 
-def report(n: int = 60, seed: int = 7) -> str:
+def report(n: int = 60, seed: int = 7, unseen: bool = False) -> str:
     scenarios = generate(n, seed)
-    ours = evaluate(FairClaimAgent, scenarios)
-    base = evaluate(NaiveAgent, scenarios)
+    ours = evaluate(FairClaimAgent, scenarios, unseen)
+    base = evaluate(NaiveAgent, scenarios, unseen)
     keys = [k for k in ours if not k.startswith("_")]
     lines = [f"{'metric':<22}{'FairClaim':>12}{'one-shot':>12}"]
     for k in keys:

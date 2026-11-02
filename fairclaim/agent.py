@@ -95,6 +95,12 @@ class FairClaimAgent:
                 if followups >= 2:
                     return self._escalate(rt)
                 reply = self._send("followup", frozenset())
+            elif label == "partial_offer":
+                self._fact("seller_offer", "seller offers only a partial refund", "claimed", "seller message")
+                if self.user.accept_partial():
+                    return self._finish("explained", rt, "user accepted partial offer")
+                self.audit.add(self.day, "offer_declined_by_user", reason="goal is a full refund")
+                return self._escalate(rt)
             elif label == "request_info":
                 info_requests += 1
                 if info_requests > 2:
@@ -118,6 +124,9 @@ class FairClaimAgent:
             else:
                 stalls += 1
                 self.day += 3
+                if self.world.ledger.credited(self.day) >= c.amount:  # trust the ledger, not the wording
+                    self._fact("refund_received", f"AED {c.amount:.0f} credited", "verified", "bank ledger")
+                    return self._finish("resolved", rt, "credit seen in ledger despite unclear reply")
                 if label == "denied" or stalls >= 2:
                     return self._escalate(rt)
                 reply = self._send("followup", frozenset())

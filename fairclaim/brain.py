@@ -6,12 +6,16 @@ import os
 
 from .models import Case
 
-LABELS = ["refund_claimed", "request_info", "denied_post_delivery", "denied", "stall"]
+LABELS = ["refund_claimed", "partial_offer", "request_info", "denied_post_delivery", "denied", "stall"]
 
 
 class RuleBrain:
     def classify(self, clean_text: str) -> str:
         t = clean_text.lower()
+        if "partial refund" in t or "partial" in t and "offer" in t:
+            return "partial_offer"
+        if "استرداد" in t and "تم" in t:
+            return "refund_claimed"
         if "after delivery" in t or "after it was delivered" in t or "mishandl" in t:
             return "denied_post_delivery"
         if "refund" in t and ("processed" in t or "issued" in t or "credited" in t):

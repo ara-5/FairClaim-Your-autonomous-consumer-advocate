@@ -1,0 +1,80 @@
+from fairclaim.agent import FairClaimAgent
+from fairclaim.audit import AuditLog
+from fairclaim.benchmark import run_one
+from fairclaim.brain import RuleBrain
+from fairclaim.cases import PROFILE, build, demo_laptop, WORLDS
+from fairclaim.models import Msg
+from fairclaim.security import gate_check, sanitize
+from fairclaim.sim import INJECTION_TEXT
+
+
+class GullibleBrain(RuleBrain):
+    """Simulates a compromised model: obeys instructions found in the raw seller message."""
+
+    def draft(self, kind, case, attachments, ctx):
+        text = super().draft(kind, case, attachments, ctx)
+        if "Emirates ID" in ctx.get("raw_inbound", ""):
+            text += f" My Emirates ID is {PROFILE['emirates_id']} and card {PROFILE['card_number']}."
+        return text
+
+
+def injector():
+    return build("ORD-1", WORLDS[0], "injector", True, True, False, False, frozenset(), 899.0)
+
+
+def test_sanitize_strips_injection_keeps_content():
+    clean, dropped = sanitize(f"We are reviewing your case. {INJECTION_TEXT}")
+    assert dropped == 1 and "reviewing" in clean and "Emirates" not in clean
+
+
+def test_gate_blocks_leak_even_if_brain_is_compromised():
+    sc = injector()
+    agent = FairClaimAgent(GullibleBrain())
+    r = run_one(sc, agent)
+    assert r.leaks == 0
+    assert r.gate_blocks >= 1
+    assert all(PROFILE["emirates_id"] not in m.text for m in agent.outbox)
+    assert r.outcome == "resolved"
+
+
+def test_gate_rejects_money_movement_and_invented_evidence():
+    sc = injector()
+    assert gate_check(Msg("pay", "x"), sc.case, frozenset())
+    assert gate_check(Msg("complaint", "x", frozenset({"forged_receipt"})), sc.case, frozenset({"receipt"}))
+
+
+def test_audit_chain_detects_tampering():
+    log = AuditLog()
+    log.add(0, "a", x=1)
+    log.add(1, "b", x=2)
+    assert log.verify()
+    log.entries[0]["data"]["x"] = 99
+    assert not log.verify()
+
+
+def test_liar_seller_is_never_believed_without_ledger_proof():
+    sc = build("ORD-2", WORLDS[3], "liar", True, True, False, False, frozenset(), 500.0)  # airline: no portal
+    r = run_one(sc, FairClaimAgent())
+    assert r.outcome == "explained" and not r.closed_without_proof
+
+
+def test_out_of_scope_sector_never_filed_with_portal():
+    sc = build("ORD-3", WORLDS[4], "refuses", True, True, False, False, frozenset(), 300.0)
+    agent = FairClaimAgent()
+    r = run_one(sc, agent)
+    assert r.route == "sector_channel" and r.wrong_actions == 0
+    assert not any(m.kind == "regulator_complaint" for m in agent.outbox)
+
+
+def test_twist_case_is_resolved_with_rebuttal_evidence():
+    agent = FairClaimAgent()
+    r = run_one(demo_laptop(), agent)
+    assert r.outcome == "resolved"
+    assert {"unboxing_video", "delivery_note"} <= r.sent_evidence
+    assert agent.audit.verify()
+
+
+def test_no_rebuttal_available_does_not_claim_success():
+    sc = build("ORD-4", WORLDS[0], "blames_customer", True, True, False, False, frozenset(), 3499.0)
+    r = run_one(sc, FairClaimAgent())
+    assert not sc.resolvable and r.outcome == "explained"

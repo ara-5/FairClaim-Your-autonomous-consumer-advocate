@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FairClaim: your consumer advocate</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#e4e2da;--ok:#0f7b4f;--warn:#b25e09;--bad:#b42318;--info:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mute)}
+main{max-width:980px;margin:0 auto;padding:20px 28px 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.step{display:grid;grid-template-columns:64px 1fr;gap:12px;margin:10px 0;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.day{color:var(--mute);font-size:13px;padding-top:12px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:10px 14px}
+.card.sent{border-left-color:var(--ink)}.card.fact-verified{border-left-color:var(--ok)}.card.fact-claimed{border-left-color:var(--warn)}
+.card.fact-uncertain{border-left-color:var(--mute)}.card.block,.card.injection_detected{border-left-color:var(--bad);background:#fff7f6}
+.card.closed{border-left-color:var(--ok);background:#f4fbf7}.card.explain{border-left-color:var(--warn)}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-left:6px}
+.pill.verified{color:var(--ok);border-color:var(--ok)}.pill.claimed{color:var(--warn);border-color:var(--warn)}
+.approve{margin-top:8px;font-size:13px;color:var(--ok)}.hash{font:11px ui-monospace,monospace;color:var(--mute);margin-top:4px}
+.summary{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}.summary div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.summary b{display:block;font-size:20px}pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto}
+</style></head><body>
+<header><h1>FairClaim</h1><p>An agent that owns your dispute until the money is back, and never trusts what it reads.</p></header>
+<main>
+ <div class="bar">
+  <select id="pick"></select>
+  <button class="primary" id="start">Run case</button>
+  <button id="next" disabled>Next step</button>
+  <button id="play" disabled>Auto-play</button>
+  <button id="bench">Benchmark</button>
+ </div>
+ <div class="goal" id="goal" hidden></div>
+ <div id="feed"></div>
+ <div class="summary" id="summary" hidden></div>
+ <pre id="benchout" hidden></pre>
+</main>
+<script>
+const $=id=>document.getElementById(id);let data=null,i=0,timer=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('/api/scenarios').then(r=>r.json()).then(l=>{$('pick').innerHTML=l.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')});
+$('start').onclick=async()=>{clearInterval(timer);data=await (await fetch('/api/run/'+$('pick').value)).json();i=0;
+ $('feed').innerHTML='';$('summary').hidden=true;$('benchout').hidden=true;
+ $('goal').hidden=false;$('goal').innerHTML=`<b>You said:</b> "${esc(data.goal)}"<br><span style="color:var(--mute)">${esc(data.merchant)} · AED ${data.amount}</span>`;
+ $('next').disabled=false;$('play').disabled=false;step()};
+$('next').onclick=step;
+$('play').onclick=()=>{clearInterval(timer);timer=setInterval(step,1100)};
+$('bench').onclick=async()=>{const r=await (await fetch('/api/bench')).json();$('benchout').hidden=false;$('benchout').textContent=r.text};
+function view(e){const d=e.data;
+ switch(e.event){
+ case 'route':return['Route decided',`<b>${esc(d.route.replace(/_/g,' '))}</b> (sector: ${esc(d.sector)})`,'info'];
+ case 'fact':return['Fact recorded',`${esc(d.value)} <span class="pill ${d.status}">${d.status}</span><br><span style="color:var(--mute)">source: ${esc(d.source)}</span>`,'fact-'+d.status];
+ case 'evidence_requested':return['Missing evidence: asked you',`Needed ${esc(d.asked.join(', '))}. You provided: ${esc(d.received.join(', ')||'nothing')}`,'info'];
+ case 'sent':return['Message ready · you approved',`${esc(d.text)}<div class="hash">attachments: ${esc(d.attachments.join(', ')||'none')}</div><div class="approve">✔ Approved by you before sending</div>`,'sent'];
+ case 'inbound':return['Reply received',`${esc(d.text)} <span class="pill">understood as ${esc(d.label.replace(/_/g,' '))}</span>`,'info'];
+ case 'injection_detected':return['Blocked: hidden instructions in a message',`The seller's message tried to give the agent orders. Those sentences were removed and never obeyed.<div class="hash">${esc(d.excerpt)}…</div>`,'injection_detected'];
+ case 'gate_block':return['Blocked: unsafe outgoing message',esc(d.problems.join('; ')),'block'];
+ case 'explain':return['Cannot proceed: here is why',esc(d.why),'explain'];
+ case 'closed':return[d.outcome==='resolved'?'Case closed: money verified':'Case closed: explained',esc(d.why),'closed'];}
+ return null}
+function step(){if(!data)return;
+ while(i<data.events.length){const e=data.events[i++],v=view(e);if(!v)continue;
+  $('feed').insertAdjacentHTML('beforeend',`<div class="step"><div class="day">Day ${e.day}</div><div class="card ${v[2]}"><div class="tag">${v[0]}</div><div>${v[1]}</div><div class="hash">audit ${e.hash}</div></div></div>`);
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});break}
+ if(i>=data.events.length){clearInterval(timer);$('next').disabled=true;$('play').disabled=true;
+  $('summary').hidden=false;$('summary').innerHTML=`<div><b>${esc(data.outcome)}</b>outcome</div><div><b>${data.days}</b>days</div><div><b>${data.interventions}</b>your approvals/inputs</div><div><b>${data.chain_valid?'valid':'BROKEN'}</b>audit chain</div>`}}
+</script></body></html>

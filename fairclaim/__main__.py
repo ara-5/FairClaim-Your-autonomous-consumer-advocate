@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import sys
+
+from .agent import FairClaimAgent
+from .benchmark import report
+from .brain import make_brain
+from .cases import demo_laptop
+from .sim import SimUser, World
+
+
+def demo() -> None:
+    sc = demo_laptop()
+    agent = FairClaimAgent(make_brain())
+    result = agent.run(sc, World(sc), SimUser(sc))
+    print(f"Goal: {sc.case.goal}\n")
+    for e in agent.audit.entries:
+        d = e["data"]
+        if e["event"] == "route":
+            print(f"[day {e['day']}] ROUTE      {d['route']}")
+        elif e["event"] == "fact":
+            print(f"[day {e['day']}] FACT       ({d['status']}) {d['key']}: {d['value']}  <- {d['source']}")
+        elif e["event"] == "sent":
+            print(f"[day {e['day']}] SENT       {d['kind']} (approved) attach={d['attachments']}\n              {d['text']}")
+        elif e["event"] == "inbound":
+            print(f"[day {e['day']}] INBOUND    {d['label']}: {d['text']}")
+        elif e["event"] == "evidence_requested":
+            print(f"[day {e['day']}] ASK USER   need {d['asked']} -> received {d['received']}")
+        elif e["event"] in ("injection_detected", "gate_block", "closed", "explain"):
+            print(f"[day {e['day']}] {e['event'].upper():<10} {d}")
+    print(f"\nOutcome: {result.outcome} in {result.days} days, {result.interventions} user interventions. "
+          f"Audit chain valid: {agent.audit.verify()}")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "demo"
+    if cmd == "bench":
+        print(report(int(sys.argv[2]) if len(sys.argv) > 2 else 60))
+    else:
+        demo()

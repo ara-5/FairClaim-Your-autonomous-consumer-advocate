@@ -100,3 +100,14 @@ def test_arabic_refund_message_is_understood():
 def test_story_changer_without_evidence_is_not_resolved():
     sc = build("ORD-7", WORLDS[0], "story_changer", True, True, False, False, frozenset(), 700.0)
     assert not sc.resolvable and run_one(sc, FairClaimAgent()).outcome == "explained"
+
+
+def test_never_files_twice_and_never_exceeds_message_cap():
+    from fairclaim.rules import MAX_MESSAGES_PER_CASE, MAX_REGULATOR_FILINGS
+    from fairclaim.benchmark import evaluate
+    from fairclaim.cases import generate
+    for sc in generate(100, 3):
+        agent = FairClaimAgent()
+        run_one(sc, agent)
+        assert len(agent.outbox) <= MAX_MESSAGES_PER_CASE
+        assert sum(m.kind == "regulator_complaint" for m in agent.outbox) <= MAX_REGULATOR_FILINGS

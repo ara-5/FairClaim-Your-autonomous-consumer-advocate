@@ -10,6 +10,8 @@ EXCLUDED_SECTORS = {"airline", "telecom", "utility", "bank"}
 CORE_EVIDENCE = frozenset({"receipt", "damage_photos"})
 REBUTTAL_EVIDENCE = frozenset({"unboxing_video", "packaging_photos", "delivery_note"})
 PORTAL_REQUIRES = frozenset({"receipt"})
+MAX_MESSAGES_PER_CASE = 8  # regulators worry agents will flood complaint systems
+MAX_REGULATOR_FILINGS = 1  # one open complaint per case
 
 
 def route(case: Case) -> str:

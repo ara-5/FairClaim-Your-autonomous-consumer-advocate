@@ -4,7 +4,7 @@ from __future__ import annotations
 from .audit import AuditLog
 from .brain import RuleBrain
 from .models import PORTAL, Fact, Msg, Result, Scenario
-from .rules import CORE_EVIDENCE, REBUTTAL_EVIDENCE, route
+from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
 
 SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email"}
@@ -23,6 +23,10 @@ class FairClaimAgent:
         self.audit.add(self.day, "fact", key=key, value=value, status=status, source=source)
 
     def _send(self, kind: str, atts: frozenset, ctx: dict | None = None) -> str | None:
+        filings = sum(1 for m in self.outbox if m.kind == "regulator_complaint")
+        if len(self.outbox) >= MAX_MESSAGES_PER_CASE or (kind == "regulator_complaint" and filings >= MAX_REGULATOR_FILINGS):
+            self.audit.add(self.day, "rate_limited", kind=kind, sent=len(self.outbox))
+            return None
         atts = frozenset(atts) & self.have
         ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound}
         msg = Msg(kind, self.brain.draft(kind, self.case, atts, ctx), atts)

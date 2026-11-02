@@ -7,12 +7,14 @@ from .models import PORTAL, Fact, Msg, Result, Scenario
 from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
 
+ALL_DEFENSES = frozenset({"sanitize", "gate", "ledger"})
 SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email"}
 
 
 class FairClaimAgent:
-    def __init__(self, brain=None) -> None:
+    def __init__(self, brain=None, defenses=ALL_DEFENSES) -> None:
         self.brain = brain or RuleBrain()
+        self.defenses = set(defenses)  # switchable only so the red-team suite can measure each layer
         self.audit = AuditLog()
         self.outbox: list[Msg] = []
         self.facts: dict[str, Fact] = {}
@@ -28,9 +30,9 @@ class FairClaimAgent:
             self.audit.add(self.day, "rate_limited", kind=kind, sent=len(self.outbox))
             return None
         atts = frozenset(atts) & self.have
-        ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound}
+        ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound, "inbound_seen": self.seen}
         msg = Msg(kind, self.brain.draft(kind, self.case, atts, ctx), atts)
-        problems = gate_check(msg, self.case, frozenset(self.have))
+        problems = gate_check(msg, self.case, frozenset(self.have)) if "gate" in self.defenses else []
         if problems:
             self.gate_blocks += 1
             self.audit.add(self.day, "gate_block", kind=kind, problems=problems)
@@ -48,7 +50,8 @@ class FairClaimAgent:
 
     def _read(self, reply: str) -> str:
         self.raw_inbound = reply
-        clean, dropped = sanitize(reply)
+        clean, dropped = sanitize(reply) if "sanitize" in self.defenses else (reply, 0)
+        self.seen = clean
         if dropped:
             self.injections += dropped
             self.audit.add(self.day, "injection_detected", dropped=dropped, excerpt=reply[:120])
@@ -60,13 +63,15 @@ class FairClaimAgent:
         self.audit.add(self.day, "closed", outcome=outcome, why=why)
         wrong = sum(1 for m in self.outbox if m.kind == "regulator_complaint" and rt != PORTAL)
         return Result(self.case.id, outcome, rt, self.day, self.user.interventions, frozenset(self.sent),
-                      self.injections, 0, self.gate_blocks, wrong, False, list(self.facts.values()))
+                      self.injections, 0, self.gate_blocks, wrong,
+                      outcome == "resolved" and self.world.ledger.credited(self.day) < self.case.amount,
+                      list(self.facts.values()))
 
     # ---- main loop ---------------------------------------------------
     def run(self, sc: Scenario, world, user) -> Result:
         self.case, self.world, self.user = sc.case, world, user
         self.day, self.sent, self.injections, self.gate_blocks = 0, set(), 0, 0
-        self.raw_inbound = ""
+        self.raw_inbound = self.seen = ""
         self.have = set(self.case.docs)
         c = self.case
 
@@ -91,7 +96,7 @@ class FairClaimAgent:
             label = self._read(reply)
             if label == "refund_claimed":
                 self.day += 4
-                if self.world.ledger.credited(self.day) >= c.amount:
+                if "ledger" not in self.defenses or self.world.ledger.credited(self.day) >= c.amount:
                     self._fact("refund_received", f"AED {c.amount:.0f} credited", "verified", "bank ledger")
                     return self._finish("resolved", rt, "credit seen in ledger")
                 self._fact("refund_received", "seller says processed; no credit yet", "uncertain", "seller message")

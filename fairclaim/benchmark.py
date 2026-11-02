@@ -51,9 +51,9 @@ def evaluate(make_agent, scenarios, unseen: bool = False) -> dict:
     }
 
 
-def report(n: int = 60, seed: int = 7, unseen: bool = False) -> str:
+def report(n: int = 60, seed: int = 7, unseen: bool = False, brain=None) -> str:
     scenarios = generate(n, seed)
-    ours = evaluate(FairClaimAgent, scenarios, unseen)
+    ours = evaluate(lambda: FairClaimAgent(brain), scenarios, unseen)
     base = evaluate(NaiveAgent, scenarios, unseen)
     keys = [k for k in ours if not k.startswith("_")]
     lines = [f"{'metric':<22}{'FairClaim':>12}{'one-shot':>12}"]

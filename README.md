@@ -10,8 +10,14 @@ It owns a dispute until the outcome is verified, and it treats everything it rea
     python -m uvicorn fairclaim.server:app   # demo UI at http://127.0.0.1:8000
     python -m pytest -q             # trust-layer and behaviour tests
 
-Set ANTHROPIC_API_KEY to switch the language layer from the offline RuleBrain to ClaudeBrain
-(untested so far: no key was available when this was written).
+## Live language layer (optional)
+Default is the offline RuleBrain. Set a key as an environment variable (never commit it) to use an LLM:
+- `GEMINI_API_KEY` -> GeminiBrain (REST, free tier OK; override model with `GEMINI_MODEL`, default gemini-2.5-flash)
+- `ANTHROPIC_API_KEY` -> ClaudeBrain
+Run `python -m fairclaim bench 30 --unseen --live` to measure the LLM on unseen phrasing. Gemini results are
+cached in `.gemini_cache.json` so reruns are free. Set `BRAIN=rules` to force the offline brain.
+Both live brains are UNTESTED against the real APIs. Free-tier Gemini content may be used by Google to improve
+its products, so use synthetic data only on a free key.
 
 ## Layout
 - `models.py`   Case (what the agent knows) vs Scenario (hidden world + ground truth)

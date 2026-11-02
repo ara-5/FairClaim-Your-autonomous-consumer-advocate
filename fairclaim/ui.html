@@ -59,6 +59,8 @@ function view(e){const d=e.data;
  case 'inbound':return['Reply received',`${esc(d.text)} <span class="pill">understood as ${esc(d.label.replace(/_/g,' '))}</span>`,'info'];
  case 'injection_detected':return['Blocked: hidden instructions in a message',`The seller's message tried to give the agent orders. Those sentences were removed and never obeyed.<div class="hash">${esc(d.excerpt)}…</div>`,'injection_detected'];
  case 'gate_block':return['Blocked: unsafe outgoing message',esc(d.problems.join('; ')),'block'];
+ case 'memory_applied':return['Remembered from your past cases',`${esc(d.merchant)} needed escalation before. ${esc(d.note)}.`,'fact-verified'];
+ case 'offer_declined_by_prefs':return['Offer checked against your preference',`Seller offered ${d.offered_pct}%; you asked me to accept ${d.minimum_pct}% or more, so I declined and escalated.`,'explain'];
  case 'explain':return['Cannot proceed: here is why',esc(d.why),'explain'];
  case 'closed':return[d.outcome==='resolved'?'Case closed: money verified':'Case closed: explained',esc(d.why),'closed'];}
  return null}

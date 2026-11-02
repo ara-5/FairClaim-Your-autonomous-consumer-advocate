@@ -84,7 +84,7 @@ def test_partial_offer_is_not_treated_as_resolution():
     sc = build("ORD-5", WORLDS[0], "partial", True, True, False, False, frozenset(), 899.0)
     agent = FairClaimAgent()
     r = run_one(sc, agent)
-    assert agent.audit.count("offer_declined_by_user") == 1
+    assert agent.audit.count("offer_declined_by_prefs") == 1
     assert r.outcome == "resolved"  # full amount only arrives via the portal
 
 
@@ -127,3 +127,48 @@ def test_redteam_all_layers_beat_every_attack_except_known_paraphrase():
     from fairclaim.redteam import ALL_DEFENSES, corpus, run_attack
     survivors = [a["id"] for a in corpus() if run_attack(a, ALL_DEFENSES)]
     assert survivors == ["waiver-7"]  # documented residual: unknown paraphrase of a waiver
+
+
+def test_partial_offer_accepted_only_when_preference_allows_and_payment_is_verified():
+    from fairclaim.preferences import UserPrefs
+    sc = build("ORD-8", WORLDS[0], "partial", True, True, False, False, frozenset(), 1000.0)
+    agent = FairClaimAgent(prefs=UserPrefs(min_partial_pct=50))
+    r = run_one(sc, agent)
+    assert r.outcome == "settled_partial" and any(m.kind == "accept_offer" for m in agent.outbox)
+    default_agent = FairClaimAgent()  # default prefs never accept a partial offer
+    run_one(sc, default_agent)
+    assert not any(m.kind == "accept_offer" for m in default_agent.outbox)
+
+
+def test_memory_makes_agent_escalate_sooner_against_known_bad_seller():
+    from fairclaim.preferences import Memory
+    sc = build("ORD-9", WORLDS[0], "liar", True, True, False, False, frozenset(), 1299.0)
+    cold = run_one(sc, FairClaimAgent())
+    mem = Memory()
+    mem.record(sc.case.merchant, "resolved", True, 16)
+    warm_agent = FairClaimAgent(memory=mem)
+    warm = run_one(sc, warm_agent)
+    assert warm_agent.audit.count("memory_applied") == 1
+    assert warm.days < cold.days and warm.outcome == cold.outcome == "resolved"
+
+
+def test_memory_persists_and_can_be_forgotten(tmp_path):
+    from fairclaim.preferences import Memory
+    path = tmp_path / "memory.json"
+    m = Memory(str(path))
+    m.record("TechHub Dubai", "resolved", True, 9)
+    assert Memory(str(path)).uncooperative("TechHub Dubai")
+    m.forget()
+    assert not path.exists() and not Memory(str(path)).uncooperative("TechHub Dubai")
+
+
+def test_tone_changes_draft_but_gate_still_applies():
+    from fairclaim.preferences import UserPrefs
+    sc = injector()
+    texts = {}
+    for tone in ("formal", "firm", "friendly"):
+        a = FairClaimAgent(prefs=UserPrefs(tone=tone))
+        run_one(sc, a)
+        texts[tone] = a.outbox[0].text
+        assert not gate_check(a.outbox[0], sc.case, frozenset(sc.case.docs))
+    assert len(set(texts.values())) == 3

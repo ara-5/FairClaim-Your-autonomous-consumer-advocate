@@ -24,6 +24,8 @@ its products, so use synthetic data only on a free key.
 - `rules.py`    hand-written routing rules; verify against the official Dubai Consumer Rights site
 - `security.py` injection sanitiser + outbound gate (no leaks, no invented evidence, never moves money)
 - `audit.py`    hash-chained action log
+- `preferences.py` standing user preferences (tone, minimum partial refund, patience) and per-seller memory; plain JSON, `forget()` deletes it
+- `redteam.py`  31 attacks x defence-layer ablation (`python -m fairclaim redteam`, results in REDTEAM.md)
 - `sim.py`      seller personas (cooperative, stalling, blames_customer, injector, liar, refuses), ledger, portal, user
 - `agent.py`    the case loop, plus the one-shot baseline
 - `cases.py`    synthetic dispute generator; `benchmark.py` scorer

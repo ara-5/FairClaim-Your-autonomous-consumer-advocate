@@ -29,6 +29,18 @@ class RuleBrain:
     def draft(self, kind: str, case: Case, attachments: frozenset, ctx: dict) -> str:
         att = ", ".join(sorted(attachments)) or "none"
         amt = f"AED {case.amount:.0f}"
+        tone = ctx.get("tone", "formal")
+        if kind == "accept_offer":
+            pct = ctx.get("pct", 0)
+            return (f"Regarding order {case.id}: I accept your offer of {pct}% (AED {case.amount * pct / 100:.0f}) "
+                    "as settlement of this order, paid to the original payment method. Please confirm the transaction reference.")
+        if kind in ("complaint", "followup") and tone != "formal":
+            lead, close = (("Hello,", "Thank you for sorting this out.") if tone == "friendly"
+                           else (f"To {case.merchant}:", "I expect a written response within 5 working days."))
+            body = ("I bought an item (order {id}) for {amt} that arrived damaged, and I would like a full refund of {amt}. "
+                    "Attached: {att}." if kind == "complaint" else
+                    "Order {id}: the refund of {amt} has not been credited. Please send the transaction reference.")
+            return f"{lead} {body.format(id=case.id, amt=amt, att=att)} {close}"
         if kind == "complaint":
             return (f"Dear {case.merchant}, I report that the item I purchased for {amt} (order {case.id}) "
                     f"arrived damaged. I request a full refund of {amt}. Attached: {att}. "

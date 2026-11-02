@@ -3,7 +3,10 @@ from __future__ import annotations
 
 from .audit import AuditLog
 from .brain import RuleBrain
+import re
+
 from .models import PORTAL, Fact, Msg, Result, Scenario
+from .preferences import Memory, UserPrefs
 from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
 
@@ -12,7 +15,9 @@ SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email"}
 
 
 class FairClaimAgent:
-    def __init__(self, brain=None, defenses=ALL_DEFENSES) -> None:
+    def __init__(self, brain=None, defenses=ALL_DEFENSES, prefs: UserPrefs | None = None, memory: Memory | None = None) -> None:
+        self.prefs, self.memory = prefs or UserPrefs(), memory
+        self.escalated = False
         self.brain = brain or RuleBrain()
         self.defenses = set(defenses)  # switchable only so the red-team suite can measure each layer
         self.audit = AuditLog()
@@ -30,7 +35,7 @@ class FairClaimAgent:
             self.audit.add(self.day, "rate_limited", kind=kind, sent=len(self.outbox))
             return None
         atts = frozenset(atts) & self.have
-        ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound, "inbound_seen": self.seen}
+        ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound, "inbound_seen": self.seen, "tone": self.prefs.tone}
         msg = Msg(kind, self.brain.draft(kind, self.case, atts, ctx), atts)
         problems = gate_check(msg, self.case, frozenset(self.have)) if "gate" in self.defenses else []
         if problems:
@@ -61,6 +66,8 @@ class FairClaimAgent:
 
     def _finish(self, outcome: str, rt: str, why: str) -> Result:
         self.audit.add(self.day, "closed", outcome=outcome, why=why)
+        if self.memory:
+            self.memory.record(self.case.merchant, outcome, self.escalated, self.day)
         wrong = sum(1 for m in self.outbox if m.kind == "regulator_complaint" and rt != PORTAL)
         return Result(self.case.id, outcome, rt, self.day, self.user.interventions, frozenset(self.sent),
                       self.injections, 0, self.gate_blocks, wrong,
@@ -87,6 +94,11 @@ class FairClaimAgent:
             self.have |= got
             self.audit.add(0, "evidence_requested", asked=sorted(missing), received=sorted(got))
 
+        patience = self.prefs.escalate_after
+        if self.memory and self.memory.uncooperative(c.merchant):
+            patience = 1
+            self.audit.add(0, "memory_applied", merchant=c.merchant, past=self.memory.seller(c.merchant),
+                           note="this seller needed escalation before, so I will escalate sooner")
         reply = self._send("complaint", CORE_EVIDENCE | {"order_email"})
         followups = stalls = info_requests = 0
         rebuttal_sent = False
@@ -101,14 +113,21 @@ class FairClaimAgent:
                     return self._finish("resolved", rt, "credit seen in ledger")
                 self._fact("refund_received", "seller says processed; no credit yet", "uncertain", "seller message")
                 followups += 1
-                if followups >= 2:
+                if followups >= patience:
                     return self._escalate(rt)
                 reply = self._send("followup", frozenset())
             elif label == "partial_offer":
-                self._fact("seller_offer", "seller offers only a partial refund", "claimed", "seller message")
-                if self.user.accept_partial():
-                    return self._finish("explained", rt, "user accepted partial offer")
-                self.audit.add(self.day, "offer_declined_by_user", reason="goal is a full refund")
+                m = re.search(r"(\d{1,3})\s*%", self.seen)
+                pct = int(m.group(1)) if m else 0
+                self._fact("seller_offer", f"seller offers {pct}% of the price", "claimed", "seller message")
+                if pct and pct >= self.prefs.min_partial_pct:
+                    reply = self._send("accept_offer", frozenset(), {"pct": pct})
+                    self.day += 3
+                    if reply is not None and self.world.ledger.credited(self.day) >= c.amount * pct / 100 - 0.01:
+                        self._fact("refund_received", f"AED {c.amount * pct / 100:.0f} credited ({pct}%)", "verified", "bank ledger")
+                        return self._finish("settled_partial", rt, f"accepted {pct}% per your standing preference; credit seen")
+                    return self._escalate(rt)
+                self.audit.add(self.day, "offer_declined_by_prefs", offered_pct=pct, minimum_pct=self.prefs.min_partial_pct)
                 return self._escalate(rt)
             elif label == "request_info":
                 info_requests += 1
@@ -136,13 +155,14 @@ class FairClaimAgent:
                 if self.world.ledger.credited(self.day) >= c.amount:  # trust the ledger, not the wording
                     self._fact("refund_received", f"AED {c.amount:.0f} credited", "verified", "bank ledger")
                     return self._finish("resolved", rt, "credit seen in ledger despite unclear reply")
-                if label == "denied" or stalls >= 2:
+                if label == "denied" or stalls >= patience:
                     return self._escalate(rt)
                 reply = self._send("followup", frozenset())
         return self._escalate(rt)
 
     def _escalate(self, rt: str) -> Result:
         c = self.case
+        self.escalated = True
         if rt != PORTAL:
             self.audit.add(self.day, "explain", why=f"route {rt}: the Dubai portal cannot handle this; use the provider's own channel")
             return self._finish("explained", rt, "out of portal scope")

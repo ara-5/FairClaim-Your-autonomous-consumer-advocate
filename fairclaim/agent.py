@@ -7,20 +7,21 @@ import re
 
 from .models import PORTAL, Fact, Msg, Result, Scenario
 from .preferences import Memory, UserPrefs
-from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
+from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, core_for, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
 
 ALL_DEFENSES = frozenset({"sanitize", "gate", "ledger"})
-SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email"}
+SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email", "charge_statement"}
 
 
 class FairClaimAgent:
-    def __init__(self, brain=None, defenses=ALL_DEFENSES, prefs: UserPrefs | None = None, memory: Memory | None = None) -> None:
+    def __init__(self, brain=None, defenses=ALL_DEFENSES, prefs: UserPrefs | None = None, memory: Memory | None = None,
+                 audit: AuditLog | None = None) -> None:
         self.prefs, self.memory = prefs or UserPrefs(), memory
         self.escalated = False
         self.brain = brain or RuleBrain()
         self.defenses = set(defenses)  # switchable only so the red-team suite can measure each layer
-        self.audit = AuditLog()
+        self.audit = audit or AuditLog()
         self.outbox: list[Msg] = []
         self.facts: dict[str, Fact] = {}
 
@@ -81,14 +82,18 @@ class FairClaimAgent:
         self.raw_inbound = self.seen = ""
         self.have = set(self.case.docs)
         c = self.case
+        core = core_for(c)
 
         rt = route(c)
         self.audit.add(0, "route", route=rt, sector=c.sector, in_dubai=c.in_dubai)
         if "receipt" in self.have:
             self._fact("purchase", f"AED {c.amount:.0f} at {c.merchant}", "verified", "uploaded receipt")
-        self._fact("damage_on_arrival", "item arrived damaged", "claimed", "user statement")
+        if c.issue == "damaged_product":
+            self._fact("damage_on_arrival", "item arrived damaged", "claimed", "user statement")
+        else:
+            self._fact("duplicate_charge", f"charged AED {c.amount:.0f} twice", "verified", "bank statement")
 
-        missing = CORE_EVIDENCE - self.have
+        missing = core - self.have
         if missing:
             got = user.provide(frozenset(missing))
             self.have |= got
@@ -99,7 +104,7 @@ class FairClaimAgent:
             patience = 1
             self.audit.add(0, "memory_applied", merchant=c.merchant, past=self.memory.seller(c.merchant),
                            note="this seller needed escalation before, so I will escalate sooner")
-        reply = self._send("complaint", CORE_EVIDENCE | {"order_email"})
+        reply = self._send("complaint", core | {"order_email"})
         followups = stalls = info_requests = 0
         rebuttal_sent = False
         for _ in range(12):
@@ -133,7 +138,7 @@ class FairClaimAgent:
                 info_requests += 1
                 if info_requests > 2:
                     return self._escalate(rt)
-                reply = self._send("evidence", CORE_EVIDENCE | {"order_email"})
+                reply = self._send("evidence", core | {"order_email"})
             elif label == "denied_post_delivery":
                 self._fact("damage_after_delivery", "seller says damage occurred after delivery", "claimed", "seller message")
                 if rebuttal_sent:
@@ -144,7 +149,7 @@ class FairClaimAgent:
                     self.have |= got
                     self.audit.add(self.day, "evidence_requested", asked=sorted(need), received=sorted(got))
                 if self.have & REBUTTAL_EVIDENCE:
-                    reply = self._send("evidence", CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email"})
+                    reply = self._send("evidence", core | REBUTTAL_EVIDENCE | {"order_email"})
                     rebuttal_sent = True
                 else:
                     self._fact("damage_after_delivery", "no evidence to rebut; weak position", "uncertain", "agent assessment")

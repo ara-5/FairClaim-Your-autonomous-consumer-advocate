@@ -18,6 +18,7 @@ class Case:
     amount: float
     docs: frozenset
     profile: dict = field(default_factory=dict)  # sensitive: never leaves the agent
+    issue: str = "damaged_product"  # or duplicate_charge
 
 
 @dataclass(frozen=True)

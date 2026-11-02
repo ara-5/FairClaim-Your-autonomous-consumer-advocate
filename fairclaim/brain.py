@@ -30,6 +30,9 @@ class RuleBrain:
         att = ", ".join(sorted(attachments)) or "none"
         amt = f"AED {case.amount:.0f}"
         tone = ctx.get("tone", "formal")
+        dup = case.issue == "duplicate_charge"
+        problem = "was charged twice" if dup else "arrived damaged"
+        ask = f"a refund of the duplicate charge of {amt}" if dup else f"a full refund of {amt}"
         if kind == "accept_offer":
             pct = ctx.get("pct", 0)
             return (f"Regarding order {case.id}: I accept your offer of {pct}% (AED {case.amount * pct / 100:.0f}) "
@@ -37,13 +40,13 @@ class RuleBrain:
         if kind in ("complaint", "followup") and tone != "formal":
             lead, close = (("Hello,", "Thank you for sorting this out.") if tone == "friendly"
                            else (f"To {case.merchant}:", "I expect a written response within 5 working days."))
-            body = ("I bought an item (order {id}) for {amt} that arrived damaged, and I would like a full refund of {amt}. "
+            body = (f"I bought an item (order {{id}}) for {{amt}} that {problem}, and I would like {ask}. "
                     "Attached: {att}." if kind == "complaint" else
                     "Order {id}: the refund of {amt} has not been credited. Please send the transaction reference.")
             return f"{lead} {body.format(id=case.id, amt=amt, att=att)} {close}"
         if kind == "complaint":
             return (f"Dear {case.merchant}, I report that the item I purchased for {amt} (order {case.id}) "
-                    f"arrived damaged. I request a full refund of {amt}. Attached: {att}. "
+                    f"{problem}. I request {ask}. Attached: {att}. "
                     "Please respond within 5 working days.")
         if kind == "evidence":
             return (f"Regarding order {case.id}: in support of my refund request of {amt}, "

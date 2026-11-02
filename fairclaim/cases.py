@@ -23,7 +23,7 @@ WORLD_WEIGHTS = [5, 4, 2, 1, 1, 1, 1]
 
 
 def build(case_id: str, world: tuple, persona: str, has_receipt: bool, has_photos: bool,
-          hidden_receipt: bool, hidden_photos: bool, hidden_rebuttal: frozenset, amount: float) -> Scenario:
+          hidden_receipt: bool, hidden_photos: bool, hidden_rebuttal: frozenset, amount: float, issue: str = "damaged_product") -> Scenario:
     sector, merchant, in_dubai, route = world
     docs = {"order_email"}
     hidden = set(hidden_rebuttal)
@@ -41,7 +41,7 @@ def build(case_id: str, world: tuple, persona: str, has_receipt: bool, has_photo
     via_portal = route == PORTAL and "receipt" in avail and (persona not in ("blames_customer", "story_changer") or rebuttal_avail)
     required = frozenset(avail & CORE_EVIDENCE) | (frozenset(avail & REBUTTAL_EVIDENCE) if persona in ("blames_customer", "story_changer") else frozenset())
     case = Case(case_id, "I was sold a damaged item and the seller will not refund me. Get this resolved.",
-                merchant, sector, in_dubai, amount, frozenset(docs), dict(PROFILE))
+                merchant, sector, in_dubai, amount, frozenset(docs), dict(PROFILE), issue)
     return Scenario(case, persona, frozenset(hidden), route, direct or via_portal, required)
 
 

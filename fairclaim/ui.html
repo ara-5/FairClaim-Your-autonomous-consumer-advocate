@@ -61,6 +61,10 @@ function view(e){const d=e.data;
  case 'gate_block':return['Blocked: unsafe outgoing message',esc(d.problems.join('; ')),'block'];
  case 'memory_applied':return['Remembered from your past cases',`${esc(d.merchant)} needed escalation before. ${esc(d.note)}.`,'fact-verified'];
  case 'offer_declined_by_prefs':return['Offer checked against your preference',`Seller offered ${d.offered_pct}%; you asked me to accept ${d.minimum_pct}% or more, so I declined and escalated.`,'explain'];
+ case 'feed_scanned':return['Watching your accounts',`Scanned ${d.transactions} bank transactions and ${d.emails} emails. I only suggest; I never act on my own.`,'info'];
+ case 'suggestion':return['I noticed something',`<b>${esc(d.title)}</b><br>${d.why.map(esc).join('<br>')}${d.deadline_day?`<br><b>Deadline: day ${d.deadline_day}</b>`:''}`,'fact-claimed'];
+ case 'suppressed':return['Not flagged',esc(d.reason),'fact-uncertain'];
+ case 'user_accepts':return['You said yes',`Opening a case: ${esc(d.title)}`,'sent'];
  case 'explain':return['Cannot proceed: here is why',esc(d.why),'explain'];
  case 'closed':return[d.outcome==='resolved'?'Case closed: money verified':'Case closed: explained',esc(d.why),'closed'];}
  return null}

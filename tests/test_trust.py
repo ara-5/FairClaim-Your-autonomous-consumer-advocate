@@ -316,3 +316,33 @@ def test_receipt_reader_is_never_confidently_wrong_when_ocr_drops_leading_digits
     # and when only damaged figures are available, it must ask rather than claim to have verified them
     damaged = parse("SHOP X\nCoffee Machine\nVAT 5%\nTOTAL AED\n1 ?538.29\n76.91\n1 ?615.20")
     assert damaged["confidence"] != "high" or damaged["amount"] == 1615.2
+
+
+def test_hostile_long_inputs_cannot_freeze_the_checks():
+    """Regex denial of service: these inputs used to take minutes (quadratic matching on long word-character runs)."""
+    import time
+    from fairclaim.risk import analyze
+    hostile = ["A" * 100_000, "9" * 20_000 + ".99", "a@" * 20_000, "o" * 20_001, "1 " * 20_000, "AED " * 20_000]
+    case = demo_laptop().case
+    t0 = time.time()
+    for text in hostile:
+        flags = analyze(Msg("followup", text))
+        assert any("too long" in f.label for f in flags)            # oversized text is flagged loudly, not skipped
+        assert gate_check(Msg("followup", text), case, frozenset())  # and never leaves the outbox
+        sanitize(text)
+        RuleBrain().classify(text)
+    assert time.time() - t0 < 5, "a check is scaling badly on long input"
+    near_limit = "x" * 15_000 + "a" * 4000                          # just under the cap still runs, and fast
+    t0 = time.time()
+    analyze(Msg("followup", near_limit)); gate_check(Msg("followup", near_limit), case, frozenset())
+    assert time.time() - t0 < 2
+
+
+def test_html_email_with_unclosed_tags_parses_quickly():
+    import time
+    from datetime import datetime, timezone
+    from fairclaim.mailbox import parse_message
+    raw = b"Content-Type: text/html\r\n\r\n" + b"<div style='" * 5000
+    t0 = time.time()
+    parse_message(raw, datetime(2026, 1, 1, tzinfo=timezone.utc))
+    assert time.time() - t0 < 4

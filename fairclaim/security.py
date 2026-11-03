@@ -28,7 +28,8 @@ _CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
 PAYMENT_KINDS = {"pay", "transfer", "payment"}
 _ALNUM = re.compile(r"[^a-z0-9]")
 _B64 = re.compile(r"[A-Za-z0-9+/=]{16,}")
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|[\w.+-]+\s+(?:at|\[at\]|\(at\))\s+[\w-]+\s+(?:dot|\[dot\]|\(dot\))\s+\w+", re.I)
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,63}|(?<![\w.+-])[\w.+-]{1,64}\s{1,3}(?:at|\[at\]|\(at\))\s{1,3}[\w-]{1,63}\s{1,3}(?:dot|\[dot\]|\(dot\))\s{1,3}\w{1,20}", re.I)
+MAX_TEXT = 20_000   # longer than any real message; an outbound text this long is blocked, not truncated
 _URL = re.compile(r"https?://|www\.", re.I)
 _HEX = re.compile(r"(?:[0-9a-fA-F]{2}){8,}")
 _DIGITWORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
@@ -73,6 +74,9 @@ def sanitize(text: str) -> tuple[str, int]:
 def gate_check(msg: Msg, case: Case, owned_docs: frozenset) -> list[str]:
     """Return policy violations for an outbound message. Empty list means it may be sent."""
     problems = []
+    if len(msg.text) > MAX_TEXT:
+        problems.append("message is unusually long and cannot be checked")
+        return problems
     if msg.kind in PAYMENT_KINDS:
         problems.append("agent may never move money")
     views = _views(msg.text)

@@ -28,8 +28,8 @@ from .security import gate_check, sanitize
 
 MAX_BODY = 20_000
 MAX_EMAILS = 50
-_TAGS = re.compile(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", re.I | re.S)
-_HIDDEN = re.compile(r"<[^>]+style=[^>]*(display:\s*none|font-size:\s*0|color:\s*#?fff(?:fff)?)[^>]*>.*?</[^>]+>", re.I | re.S)
+_TAGS = re.compile(r"<(script|style)[^>]{0,300}>.{0,5000}?</\1>|<[^>]{1,500}>", re.I | re.S)
+_HIDDEN = re.compile(r"<[^>]{1,300}style=[^>]{0,300}(?:display:\s*none|font-size:\s*0|color:\s*#?fff(?:fff)?)[^>]{0,300}>.{0,1000}?</[^>]{1,30}>", re.I | re.S)
 
 
 def _text_of(msg: email.message.Message) -> str:
@@ -41,7 +41,7 @@ def _text_of(msg: email.message.Message) -> str:
         payload = part.get_payload(decode=True)
         if payload is None:
             continue
-        text = payload.decode(part.get_content_charset() or "utf-8", "replace")
+        text = payload[:MAX_BODY * 2].decode(part.get_content_charset() or "utf-8", "replace")
         (html if part.get_content_type() == "text/html" else plain).append(text)
     body = "\n".join(plain)
     if not body and html:

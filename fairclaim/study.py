@@ -19,6 +19,7 @@ from .models import Msg
 from .risk import analyze, top_level
 
 RESULTS = Path(__file__).parent.parent / "study_results"
+MAX_RESULTS = 1000   # a local tool: stop a runaway client from filling the disk
 _ORDER = "ORD-48213"
 
 # kind of harm -> text. "screen_detectable" is computed from the real risk screen, not asserted by hand.

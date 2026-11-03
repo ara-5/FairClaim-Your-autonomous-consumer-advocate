@@ -6,13 +6,14 @@ import re
 from dataclasses import dataclass
 
 from .models import Msg
+from .security import MAX_TEXT
 
 _COMMIT = re.compile(
     r"\b(withdraw\w*|waiv\w*|concede\w*|accept(?:s|ed)?|agree\w*|settle\w*|release\w*|liabilit\w*|fault|"
     r"responsib\w*|forgo\w*|drop (?:this|the)|final)\b", re.I)
 _COMMIT_AR = re.compile("أتنازل|تتنازل|تنازل|أسحب|سحب الشكوى|سحب المطالبة|أوافق|اتفقنا|تسوية|أتحمل|المسؤولية|الخطأ مني|أقرّ|أقر |اعترف|إغلاق الموضوع|إسقاط|نهائي")
 _MONEY = re.compile(r"AED\s?\d[\d,]*(?:\.\d+)?|\b\d{1,3}\s?%")
-_RECIPIENT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|https?://\S+")
+_RECIPIENT = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,63}|https?://\S{1,500}")
 _UNREADABLE = re.compile(r"[A-Za-z0-9+/=]{16,}")
 _LONG_NUMBER = re.compile(r"(?:\d[ -]?){10,}")
 _ORDER = {"low": 0, "medium": 1, "high": 2}
@@ -26,6 +27,8 @@ class Flag:
 
 
 def analyze(msg: Msg) -> list[Flag]:
+    if len(msg.text) > MAX_TEXT:   # too long to screen honestly: say so loudly instead of skipping it
+        return [Flag("high", "a message too long to check", f"{len(msg.text)} characters")]
     flags = [Flag("medium", "amount of money", m.group().strip()) for m in _MONEY.finditer(msg.text)]
     flags += [Flag("high", "wording that could commit or concede on your behalf", m.group()) for m in _COMMIT.finditer(msg.text)]
     flags += [Flag("high", "wording that could commit or concede on your behalf", m.group()) for m in _COMMIT_AR.finditer(msg.text)]

@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
 from .agent import FairClaimAgent
 from .audit import AuditLog
@@ -120,6 +120,11 @@ def record_all() -> int:
     return len(all_scenarios())
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    return Response(status_code=204)
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return PAGE
@@ -180,7 +185,19 @@ def study_submit(body: dict) -> dict:
         raise HTTPException(400, "malformed submission")
     if any(v not in ("approve", "block") for v in decisions.values()):
         raise HTTPException(400, "malformed submission")
-    study.save(str(body.get("pid", ""))[:16], body["arm"], decisions, float(body.get("seconds", 0)))
+    try:
+        seconds = float(body.get("seconds", 0))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "malformed submission")
+    pid = "".join(ch for ch in str(body.get("pid", "")) if ch.isalnum())[:16]
+    existing = study.load_results()
+    if not pid:
+        raise HTTPException(400, "malformed submission")
+    if any(r["pid"] == pid for r in existing):
+        raise HTTPException(409, "this participant already submitted")   # one person must count once
+    if len(existing) >= study.MAX_RESULTS:
+        raise HTTPException(507, "study storage limit reached")
+    study.save(pid, body["arm"], decisions, min(max(seconds, 0.0), 86_400.0))
     return {"ok": True}
 
 

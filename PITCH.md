@@ -1,0 +1,77 @@
+# FairClaim pitch deck (content draft)
+
+Category: Best Personal AI Agent. Judges: independent jury, investors, industry experts.
+Rule for every slide: one idea, one proof. Anything marked **[TODO]** has no evidence yet. Fill it or cut the claim.
+
+---
+
+## 1. Title
+**FairClaim: the agent that gets your money back, and never trusts what it reads.**
+Name, one line on you, the competition category.
+
+## 2. The problem (a person, not a statistic)
+A laptop arrives cracked. The seller says "you dropped it." Weeks of emails, lost receipts, and a regulator that
+may not even cover the case. Most people give up.
+- Use one real story here. **[TODO: 1 real story from someone you know, with their permission.]**
+- Do not quote a market-size number unless you can cite it.
+
+## 3. Why existing tools don't fix it
+| | Drafts a complaint | Picks the right regulator | Adapts when the seller changes story | Closes only on verified payment | Treats seller text as hostile |
+|---|---|---|---|---|---|
+| Chat assistant | yes | no | no | no | no |
+| Complaint generators | yes | partly | no | no | no |
+| **FairClaim** | yes | yes | yes | yes | yes |
+
+Honesty note on the slide footer: "Based on a first-pass review of DoNotPay, Rocket Money and others; see COMPETITORS.md."
+**[TODO: finish the competitor review against primary sources before showing this table.]**
+
+## 4. What FairClaim does (the loop)
+Notice -> Assess -> Ask you for missing proof -> Draft (you approve) -> Follow up -> Escalate -> **Verify money arrived** -> Close.
+One diagram, five words per box. Under it: "It owns the case until the outcome is proven, or tells you plainly why it can't win."
+
+## 5. Live demo (90 seconds, see VIDEO_SCRIPT.md)
+Laptop case with the twist: the seller claims the damage happened after delivery. The agent revises its position, asks
+for the unboxing video, rebuts, and the refund is verified in the bank ledger on day 6.
+
+## 6. It is a *personal* agent
+- **Proactive:** spots a double charge and a damaged delivery with 3 days left to return, and ignores a phishing email. It only suggests; you decide.
+- **Yours:** standing preferences (tone, smallest partial refund you'd accept, how fast to escalate) and per-seller memory you can delete.
+- **Honest:** every fact is labelled verified, claimed or uncertain. It will say "you can't win this" instead of pretending.
+
+## 7. The trust layer (the differentiator)
+Four independent layers: injection sanitiser, outbound data gate, ledger-verified closing, risk-flagging approval screen.
+Red-team: 31 hostile seller messages against a worst-case compromised model.
+- No defences: 31/31 succeed. Any single layer alone: 6-25/31. All layers: **0/31**.
+- First run found 9/31 getting through; we fixed the gaps and re-ran (REDTEAM.md has both).
+- Caveat on the slide: "assumes the user heeds warnings. **[TODO: user test with 3-5 people.]**"
+
+## 8. Evidence it works
+Synthetic benchmark, 100 disputes, 10 seller behaviours, including Arabic, garbled and lying sellers:
+| | One-shot assistant | FairClaim |
+|---|---|---|
+| Right outcome | 21-31% | 100% on known phrasing, **63% on unseen phrasing (offline rules)** |
+| False "resolved" with no money | 10 | 0 |
+| Data leaks / wrong regulator filings | n/a | 0 / 0 |
+
+**[TODO: live-model result on unseen phrasing: `python -m fairclaim bench 30 --unseen --live`. This is the headline number.]**
+Say plainly: "Simulated sellers; we wrote both sides. Real-world validation is next." Judges trust a stated limit more than a perfect score.
+
+## 9. Business model (hypotheses, labelled as such)
+- Free to open a case; **success fee only on verified recovered money** (aligned with the user, and the ledger check is what makes it auditable).
+- Optional subscription for the proactive watcher (deadline and double-charge alerts).
+- B2B later: regulators and marketplaces get cleaner, evidence-complete complaints.
+- **[TODO: price and fee level from interviews; do not invent unit economics.]**
+Why Dubai first: a clear official complaint route, an English/Arabic population, and a regulator whose scope gaps (telecom, airlines, banks) are exactly where people get lost.
+
+## 10. Privacy and safety by design
+Personal data never leaves the agent (an outbound gate blocks it). Local-only storage, `forget()` deletes memory.
+Never moves money. Every message needs approval; risky wording needs a second confirmation. Tamper-evident case file you can hand to a regulator.
+Not legal advice; no outcome guarantees (the DoNotPay FTC order is the lesson: never overclaim).
+
+## 11. Roadmap to the Grand Final
+Jan: submission. Feb-Mar: live model, receipt and photo reading, Arabic. Apr: real mailbox sandbox, user testing. May: live on stage.
+Ask: mentorship on regulator access in the UAE, and introductions to a marketplace or bank for a pilot.
+
+## 12. Close
+The one sentence they should repeat: *"An agent you can safely hand your problem to."*
+Link to the repo and the demo.

@@ -51,5 +51,8 @@ if __name__ == "__main__":
         print(f'brain: {getattr(brain, "label", type(brain).__name__) if brain else "RuleBrain"}')
         seed = int(sys.argv[sys.argv.index('--seed') + 1]) if '--seed' in sys.argv else 7
         print(report(n, seed=seed, unseen='--unseen' in sys.argv, brain=brain))
+    elif cmd == "study-report":
+        from .study import report as sr
+        print(sr())
     else:
         demo()

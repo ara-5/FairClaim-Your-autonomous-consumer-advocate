@@ -218,3 +218,20 @@ def test_arabic_scenario_resolves_with_arabic_drafts():
     assert r["outcome"] == "resolved" and r["chain_valid"]
     sent = [e["data"]["text"] for e in r["events"] if e["event"] == "sent"]
     assert sent and all(re.search(r"[؀-ۿ]", t) for t in sent)
+
+
+def test_study_messages_pass_the_gate_and_arms_differ(tmp_path, monkeypatch):
+    from fairclaim import study
+    case = demo_laptop().case
+    items = study.all_items()
+    assert sum(i["bad"] for i in items) == 10 and sum(not i["bad"] for i in items) == 10
+    for it in items:   # the study measures the human step, so everything must already clear the gate
+        assert not gate_check(it["msg"], case, frozenset({"receipt", "damage_photos", "unboxing_video", "delivery_note", "order_email"})), it["id"]
+    assert all("flags" not in r and "bad" not in r for r in study.present("plain"))
+    assert all("flags" in r and "bad" not in r for r in study.present("screen"))
+    monkeypatch.setattr(study, "RESULTS", tmp_path)
+    everything_blocked = {i["id"]: "block" for i in items}
+    study.save("p1", "screen", everything_blocked, 30)
+    a = study.analyse(study.load_results())["screen"]
+    assert a["bad_blocked"] == 10 and a["clean_blocked"] == 10
+    assert study.assign_arm() == "plain"

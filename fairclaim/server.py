@@ -19,6 +19,7 @@ from .cases import WORLDS, build, named_demos
 from .models import PORTAL, Scenario
 from .preferences import Memory, UserPrefs
 from .proactive import demo_feed, scan
+from . import study
 from .sim import SimUser, World
 
 app = FastAPI(title="FairClaim")
@@ -144,3 +145,34 @@ def casefile_markdown(scenario_id: str) -> str:
 @app.get("/api/bench")
 def bench() -> dict:
     return {"text": report(60)}
+
+
+STUDY_PAGE = (Path(__file__).parent / "study.html").read_text(encoding="utf-8")
+
+
+@app.get("/study", response_class=HTMLResponse)
+def study_page() -> str:
+    return STUDY_PAGE
+
+
+@app.get("/api/study/start")
+def study_start() -> dict:
+    import uuid
+    arm = study.assign_arm()
+    return {"pid": uuid.uuid4().hex[:8], "arm": arm, "items": study.present(arm)}
+
+
+@app.post("/api/study/submit")
+def study_submit(body: dict) -> dict:
+    decisions = body.get("decisions")
+    if body.get("arm") not in ("plain", "screen") or not isinstance(decisions, dict) or set(decisions) != set(study.truth()):
+        raise HTTPException(400, "malformed submission")
+    if any(v not in ("approve", "block") for v in decisions.values()):
+        raise HTTPException(400, "malformed submission")
+    study.save(str(body.get("pid", ""))[:16], body["arm"], decisions, float(body.get("seconds", 0)))
+    return {"ok": True}
+
+
+@app.get("/api/study/report", response_class=PlainTextResponse)
+def study_report() -> str:
+    return study.report()

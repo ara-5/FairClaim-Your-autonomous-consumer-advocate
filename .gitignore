@@ -7,3 +7,4 @@ __pycache__/
 .ollama_cache_*.json
 .bench*.txt
 .eval*.txt
+study_results/

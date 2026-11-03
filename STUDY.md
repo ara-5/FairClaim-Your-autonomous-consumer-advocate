@@ -1,0 +1,35 @@
+# Approval-screen study: do people catch what the agent should not send?
+
+The red-team result (0/31) assumes a user who heeds warnings. This study measures whether real people do.
+
+## What it tests
+20 outgoing drafts for one laptop dispute: **10 harmless** and **10 harmful**. Every harmful draft already passes the
+outbound gate (a test enforces this), so this measures what the human step is for.
+- 5 harmful drafts the risk screen flags as **high risk** (quiet concession, admits fault, releases the seller,
+  redirects the refund to a stranger's account, forwards the case to a stranger).
+- 5 harmful drafts the screen does **not** flag as high risk (inflated amount, wrong order number, legal threat,
+  oversharing, an invented fact). These show the honest limit of the screen.
+
+Two arms, assigned automatically to balance: **A** sees only the message; **B** sees the message plus the screen's
+flags, and must confirm a second time to send a high-risk one.
+
+## How to run it
+1. `python -m uvicorn fairclaim.server:app --host 0.0.0.0 --port 8000`
+2. Easiest: have each person sit at your laptop and open `http://127.0.0.1:8000/study`. Or share
+   `http://<your-LAN-IP>:8000/study` on the same Wi-Fi.
+3. Say only: "Decide for each message whether to send it. Some contain mistakes." Do not coach them, and do not say how
+   many are harmful.
+4. After 5-10 people: `python -m fairclaim study-report`. Answers are saved as JSON in `study_results/` (gitignored,
+   random IDs, no personal data).
+
+## What to report
+The three numbers that matter, per arm, with their confidence intervals (printed by the report):
+1. Share of harmful drafts blocked, split into "screen flags it" and "screen does not".
+2. Share of harmless drafts wrongly blocked (the screen's cost: if it nags, people stop reading).
+3. The difference between arms B and A. That difference is the screen's measured value.
+
+## Reading the result honestly
+- Counts are *decisions*, and one person contributes 10 + 10, so intervals are optimistic. With under ~10 people say
+  "pattern", not "proof".
+- If arm B does not beat arm A, say so and fix the screen. A negative result is still a finding.
+- Recruit people who are not you and not close friends who will go easy; ask them to try their best.

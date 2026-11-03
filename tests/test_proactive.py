@@ -2,7 +2,7 @@ from fairclaim.agent import FairClaimAgent
 from fairclaim.audit import AuditLog
 from fairclaim.benchmark import run_one
 from fairclaim.models import PORTAL, Scenario
-from fairclaim.proactive import Email, Txn, demo_feed, scan
+from fairclaim.proactive import Email, demo_feed, scan
 
 
 def run_scan(txns=None, emails=None, today=None, **kw):

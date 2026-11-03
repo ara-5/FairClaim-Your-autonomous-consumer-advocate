@@ -3,7 +3,6 @@ Labels were written once, before any classifier was run on this set. Do not tune
 without saying so: if you do, it stops being a held-out test."""
 from __future__ import annotations
 
-from collections import Counter
 
 from .brain import LABELS
 

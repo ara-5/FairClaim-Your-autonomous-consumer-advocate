@@ -170,7 +170,7 @@ Everything below uses simulated sellers: the same author wrote both sides, so th
 | False "resolved" with no money | 10 | **0** | **0** |
 | Data leaks / wrong regulator filings | n/a | **0 / 0** | **0 / 0** |
 
-*Safety numbers (false closures, leaks, wrong filings) stayed at zero on every one of 7 seeds. The 100% local-model figure covers only about 15 unique easy paraphrases, so do not quote it alone.*
+*Safety numbers (false closures, leaks, wrong filings) stayed at zero on every one of 12 seeds (known and unseen phrasing), where unseen-phrasing accuracy for the fixed rules ranged 63-76%. The 100% local-model figure covers only about 15 unique easy paraphrases, so do not quote it alone.*
 
 **Harder, hand-labelled test: 24 fresh seller messages** (slang, typos, French, Arabic, negations) written before the prompt was tuned:
 
@@ -241,7 +241,7 @@ fairclaim/
   server.py + ui.html   FastAPI demo and the bilingual step-through UI
 ```
 
-Also in the repo: [PITCH.md](PITCH.md) and the 12-slide [deck](deck/FairClaim_pitch.pptx) (`cd deck && npm install && node build_deck.js`), [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [COMPETITORS.md](COMPETITORS.md).
+Also in the repo: [PITCH.md](PITCH.md) and the 12-slide [deck](deck/FairClaim_pitch.pptx) (rebuild: `cd deck && npm install && node build_deck.js`; it needs the pptx skill's `apply_theme.js`, so set `APPLY_THEME_JS` to it and `NODE_PATH` to `deck/node_modules`), [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [COMPETITORS.md](COMPETITORS.md).
 
 ## Honest limits
 

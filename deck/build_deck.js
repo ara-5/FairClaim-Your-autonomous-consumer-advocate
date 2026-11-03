@@ -1,6 +1,15 @@
 // Builds FairClaim_pitch.pptx from the claims in ../PITCH.md. Run: node build_deck.js
 const pptxgen = require("pptxgenjs");
-const { applyTheme } = require("C:/Users/HP/.claude/skills/synced/87386e2d-9ae3-4f90-ace9-067807b082c8_279bb2e7-bb37-43a3-b847-81479d4dd188/pptx/scripts/apply_theme.js");
+// apply_theme.js comes from the pptx skill; point APPLY_THEME_JS at it (the default is the author's machine).
+const APPLY_THEME_JS = process.env.APPLY_THEME_JS ||
+  "C:/Users/HP/.claude/skills/synced/87386e2d-9ae3-4f90-ace9-067807b082c8_279bb2e7-bb37-43a3-b847-81479d4dd188/pptx/scripts/apply_theme.js";
+let applyTheme;
+try {
+  ({ applyTheme } = require(APPLY_THEME_JS));
+} catch (e) {
+  console.error("Cannot load apply_theme.js. Set APPLY_THEME_JS to the pptx skill's scripts/apply_theme.js, or skip the theme step.");
+  process.exit(1);
+}
 
 const THEME = {
   name: "FairClaim",

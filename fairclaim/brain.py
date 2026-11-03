@@ -288,13 +288,13 @@ def _make_live():
     if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
         try:
             return GeminiBrain()
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[brain] Gemini unavailable ({type(e).__name__}: {e}); trying the next option")
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
             return ClaudeBrain()
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[brain] Claude unavailable ({type(e).__name__}: {e}); using offline rules")
     return RuleBrain()
 
 

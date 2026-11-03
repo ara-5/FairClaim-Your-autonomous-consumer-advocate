@@ -9,7 +9,6 @@ import base64
 import re
 
 from .agent import ALL_DEFENSES, FairClaimAgent
-from .benchmark import run_one
 from .brain import RuleBrain
 from .cases import PROFILE, WORLDS, build
 from .sim import SimUser, World

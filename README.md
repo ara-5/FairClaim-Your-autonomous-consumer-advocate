@@ -22,6 +22,9 @@ cached in `.gemini_cache.json` so reruns are free. Set `BRAIN=rules` to force th
 Both live brains are UNTESTED against the real APIs. Free-tier Gemini content may be used by Google to improve
 its products, so use synthetic data only on a free key.
 
+## Pitch deck
+`deck/FairClaim_pitch.pptx` (12 slides, speaker notes carry the open TODOs). Rebuild: `cd deck && npm install && node build_deck.js` (needs the pptx skill's `apply_theme.js`; set NODE_PATH to `deck/node_modules`). Content source: PITCH.md.
+
 ## Layout
 - `models.py`   Case (what the agent knows) vs Scenario (hidden world + ground truth)
 - `rules.py`    hand-written routing rules; verify against the official Dubai Consumer Rights site

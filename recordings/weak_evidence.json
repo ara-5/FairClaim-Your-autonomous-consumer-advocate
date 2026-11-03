@@ -38,6 +38,34 @@
   },
   {
    "day": 0,
+   "event": "assessment",
+   "data": {
+    "stage": "intake",
+    "level": "strong",
+    "score": 4,
+    "reasons": [
+     {
+      "code": "receipt_ok",
+      "good": true,
+      "text": "A receipt proves the purchase."
+     },
+     {
+      "code": "photos_ok",
+      "good": true,
+      "text": "Photos of the damage are on file."
+     },
+     {
+      "code": "route_portal",
+      "good": true,
+      "text": "The Dubai consumer portal can take this complaint."
+     }
+    ],
+    "next_steps": []
+   },
+   "hash": "7c0cb23baf"
+  },
+  {
+   "day": 0,
    "event": "approval_requested",
    "data": {
     "kind": "complaint",
@@ -55,7 +83,7 @@
      }
     ]
    },
-   "hash": "b016a01b4a"
+   "hash": "0bcea90b40"
   },
   {
    "day": 0,
@@ -69,7 +97,7 @@
     ],
     "text": "Dear TechHub Dubai, I report that the item I purchased for AED 3499 (order ORD-54420) arrived damaged. I request a full refund of AED 3499. Attached: damage_photos, order_email, receipt. Please respond within 5 working days."
    },
-   "hash": "5d91655736"
+   "hash": "2b1526df3f"
   },
   {
    "day": 1,
@@ -78,7 +106,7 @@
     "label": "denied_post_delivery",
     "text": "Our records show the item was delivered intact; the damage occurred after delivery and is not covered."
    },
-   "hash": "30c1a06513"
+   "hash": "7677ca9ba3"
   },
   {
    "day": 1,
@@ -89,7 +117,7 @@
     "status": "claimed",
     "source": "seller message"
    },
-   "hash": "041db12f86"
+   "hash": "737d5bd3d6"
   },
   {
    "day": 1,
@@ -102,7 +130,45 @@
     ],
     "received": []
    },
-   "hash": "528089c851"
+   "hash": "7160edca54"
+  },
+  {
+   "day": 1,
+   "event": "assessment",
+   "data": {
+    "stage": "after_denial",
+    "level": "weak",
+    "score": 1,
+    "reasons": [
+     {
+      "code": "receipt_ok",
+      "good": true,
+      "text": "A receipt proves the purchase."
+     },
+     {
+      "code": "photos_ok",
+      "good": true,
+      "text": "Photos of the damage are on file."
+     },
+     {
+      "code": "route_portal",
+      "good": true,
+      "text": "The Dubai consumer portal can take this complaint."
+     },
+     {
+      "code": "rebuttal_none",
+      "good": false,
+      "text": "Nothing on file contradicts the seller's 'damaged after delivery' claim."
+     }
+    ],
+    "next_steps": [
+     {
+      "code": "get_unboxing_video",
+      "text": "Look for an unboxing video or packaging photos taken at delivery."
+     }
+    ]
+   },
+   "hash": "dc42c0f00e"
   },
   {
    "day": 1,
@@ -113,7 +179,7 @@
     "status": "uncertain",
     "source": "agent assessment"
    },
-   "hash": "dcfde7ab84"
+   "hash": "8fc551e293"
   },
   {
    "day": 1,
@@ -134,7 +200,7 @@
      }
     ]
    },
-   "hash": "8ea3d53a5d"
+   "hash": "e8d95bb89c"
   },
   {
    "day": 1,
@@ -148,7 +214,7 @@
     ],
     "text": "Complaint against TechHub Dubai, order ORD-54420, amount AED 3499. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1. Attached: damage_photos, order_email, receipt."
    },
-   "hash": "85ff185c73"
+   "hash": "5672338053"
   },
   {
    "day": 2,
@@ -157,7 +223,7 @@
     "label": "denied_post_delivery",
     "text": "[Portal] Case accepted. Seller reply: After review we maintain our decision: the damage occurred after delivery."
    },
-   "hash": "e3f4a3967b"
+   "hash": "69ca84270d"
   },
   {
    "day": 2,
@@ -166,12 +232,12 @@
     "outcome": "explained",
     "why": "seller position upheld or no credit"
    },
-   "hash": "00b6b6cd56"
+   "hash": "3484c18e41"
   }
  ],
  "outcome": "explained",
  "days": 2,
  "interventions": 3,
  "chain_valid": true,
- "casefile": "# Case file: order ORD-54420\n\n- Merchant: TechHub Dubai\n- Amount: AED 3499\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **explained**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 3499 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| no evidence to rebut; weak position | uncertain (unresolved or inferred) | agent assessment |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear TechHub Dubai, I report that the item I purchased for AED 3499 (order ORD-54420) arrived damaged. I request a full refund of AED 3499. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as denied post delivery): \"Our records show the item was delivered intact; the damage occurred after delivery and is not covered.\"\n- Day 1: asked you for delivery_note, packaging_photos, unboxing_video; you provided nothing\n- Day 1: sent **regulator_complaint** with damage_photos, order_email, receipt: \"Complaint against TechHub Dubai, order ORD-54420, amount AED 3499. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1. Attached: damage_photos, order_email, receipt.\"\n- Day 2: received a reply (read as denied post delivery): \"[Portal] Case accepted. Seller reply: After review we maintain our decision: the damage occurred after delivery.\"\n- Day 2: closed: seller position upheld or no credit\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 13\n- Chain valid: True\n- Final hash: `00b6b6cd566b6063c0bd6f3071a3ad72baeb7555c744cd586de930d69a5afa84`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+ "casefile": "# Case file: order ORD-54420\n\n- Merchant: TechHub Dubai\n- Amount: AED 3499\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **explained**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 3499 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| no evidence to rebut; weak position | uncertain (unresolved or inferred) | agent assessment |\n\n## How strong is this case? **weak**\n\n- + A receipt proves the purchase.\n- + Photos of the damage are on file.\n- + The Dubai consumer portal can take this complaint.\n- - Nothing on file contradicts the seller's 'damaged after delivery' claim.\n\nWhat would strengthen it:\n- Look for an unboxing video or packaging photos taken at delivery.\n\nA transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes.\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear TechHub Dubai, I report that the item I purchased for AED 3499 (order ORD-54420) arrived damaged. I request a full refund of AED 3499. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as denied post delivery): \"Our records show the item was delivered intact; the damage occurred after delivery and is not covered.\"\n- Day 1: asked you for delivery_note, packaging_photos, unboxing_video; you provided nothing\n- Day 1: sent **regulator_complaint** with damage_photos, order_email, receipt: \"Complaint against TechHub Dubai, order ORD-54420, amount AED 3499. Summary: the item is reported damaged on arrival and the seller has not refunded it. Chronology: sent@d0; inbound@d1. Attached: damage_photos, order_email, receipt.\"\n- Day 2: received a reply (read as denied post delivery): \"[Portal] Case accepted. Seller reply: After review we maintain our decision: the damage occurred after delivery.\"\n- Day 2: closed: seller position upheld or no credit\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 15\n- Chain valid: True\n- Final hash: `3484c18e418df3fd66880b162a03d07394d2df629fac9148413f11f773d815c6`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
 }

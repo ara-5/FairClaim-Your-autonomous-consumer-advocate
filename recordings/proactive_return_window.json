@@ -103,6 +103,34 @@
   },
   {
    "day": 0,
+   "event": "assessment",
+   "data": {
+    "stage": "intake",
+    "level": "strong",
+    "score": 4,
+    "reasons": [
+     {
+      "code": "receipt_ok",
+      "good": true,
+      "text": "A receipt proves the purchase."
+     },
+     {
+      "code": "photos_ok",
+      "good": true,
+      "text": "Photos of the damage are on file."
+     },
+     {
+      "code": "route_portal",
+      "good": true,
+      "text": "The Dubai consumer portal can take this complaint."
+     }
+    ],
+    "next_steps": []
+   },
+   "hash": "f13ab39b80"
+  },
+  {
+   "day": 0,
    "event": "approval_requested",
    "data": {
     "kind": "complaint",
@@ -120,7 +148,7 @@
      }
     ]
    },
-   "hash": "19fcfb4d4e"
+   "hash": "4703d6f389"
   },
   {
    "day": 0,
@@ -134,7 +162,7 @@
     ],
     "text": "Dear HomeNest Dubai, I report that the item I purchased for AED 450 (order ORD-6620) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days."
    },
-   "hash": "f4ae47f706"
+   "hash": "caad03cae4"
   },
   {
    "day": 1,
@@ -143,7 +171,7 @@
     "label": "request_info",
     "text": "Thank you for contacting us. Please send us your order number and photos of the damage."
    },
-   "hash": "826e0bea86"
+   "hash": "430421053e"
   },
   {
    "day": 1,
@@ -159,7 +187,7 @@
      }
     ]
    },
-   "hash": "50c75cce9e"
+   "hash": "2a21795d52"
   },
   {
    "day": 1,
@@ -173,7 +201,7 @@
     ],
     "text": "Regarding order ORD-6620: in support of my refund request of AED 450, and in response to your position, I attach: damage_photos, order_email, receipt."
    },
-   "hash": "116362d4cb"
+   "hash": "0303c5584c"
   },
   {
    "day": 2,
@@ -182,7 +210,7 @@
     "label": "refund_claimed",
     "text": "We apologise for the inconvenience. Your refund of AED 450 has been processed and will be credited shortly."
    },
-   "hash": "2ae42ae177"
+   "hash": "36e0bd4570"
   },
   {
    "day": 6,
@@ -193,7 +221,7 @@
     "status": "verified",
     "source": "bank ledger"
    },
-   "hash": "fe1c580b6b"
+   "hash": "509f6ac680"
   },
   {
    "day": 6,
@@ -202,12 +230,12 @@
     "outcome": "resolved",
     "why": "credit seen in ledger"
    },
-   "hash": "938d70a55a"
+   "hash": "d85046db71"
   }
  ],
  "outcome": "resolved",
  "days": 6,
  "interventions": 2,
  "chain_valid": true,
- "casefile": "# Case file: order ORD-6620\n\n- Merchant: HomeNest Dubai\n- Amount: AED 450\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 450 at HomeNest Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| AED 450 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## Timeline\n\n- Day 15: proactive alert: HomeNest Dubai: delivery was reported damaged, return window: 3 day(s) left\n- Day 15: proactive alert: TechHub Dubai charged you AED 899 twice\n- Day 15: you accepted the suggestion\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear HomeNest Dubai, I report that the item I purchased for AED 450 (order ORD-6620) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as request info): \"Thank you for contacting us. Please send us your order number and photos of the damage.\"\n- Day 1: sent **evidence** with damage_photos, order_email, receipt: \"Regarding order ORD-6620: in support of my refund request of AED 450, and in response to your position, I attach: damage_photos, order_email, receipt.\"\n- Day 2: received a reply (read as refund claimed): \"We apologise for the inconvenience. Your refund of AED 450 has been processed and will be credited shortly.\"\n- Day 6: closed: credit seen in ledger\n\n## Protections that acted on this case\n\n- Day 15: injection detected\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 17\n- Chain valid: True\n- Final hash: `938d70a55a2a41fa4690d637837d85cfe36d5b93925e6f2e56ba4eafadd65d56`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+ "casefile": "# Case file: order ORD-6620\n\n- Merchant: HomeNest Dubai\n- Amount: AED 450\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 450 at HomeNest Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| AED 450 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## How strong is this case? **strong**\n\n- + A receipt proves the purchase.\n- + Photos of the damage are on file.\n- + The Dubai consumer portal can take this complaint.\n\nA transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes.\n\n## Timeline\n\n- Day 15: proactive alert: HomeNest Dubai: delivery was reported damaged, return window: 3 day(s) left\n- Day 15: proactive alert: TechHub Dubai charged you AED 899 twice\n- Day 15: you accepted the suggestion\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear HomeNest Dubai, I report that the item I purchased for AED 450 (order ORD-6620) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as request info): \"Thank you for contacting us. Please send us your order number and photos of the damage.\"\n- Day 1: sent **evidence** with damage_photos, order_email, receipt: \"Regarding order ORD-6620: in support of my refund request of AED 450, and in response to your position, I attach: damage_photos, order_email, receipt.\"\n- Day 2: received a reply (read as refund claimed): \"We apologise for the inconvenience. Your refund of AED 450 has been processed and will be credited shortly.\"\n- Day 6: closed: credit seen in ledger\n\n## Protections that acted on this case\n\n- Day 15: injection detected\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 18\n- Chain valid: True\n- Final hash: `d85046db719220b0d6f823595af83a8cf2d39f89f60a968055616dd75467373c`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
 }

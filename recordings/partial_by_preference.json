@@ -38,6 +38,34 @@
   },
   {
    "day": 0,
+   "event": "assessment",
+   "data": {
+    "stage": "intake",
+    "level": "strong",
+    "score": 4,
+    "reasons": [
+     {
+      "code": "receipt_ok",
+      "good": true,
+      "text": "A receipt proves the purchase."
+     },
+     {
+      "code": "photos_ok",
+      "good": true,
+      "text": "Photos of the damage are on file."
+     },
+     {
+      "code": "route_portal",
+      "good": true,
+      "text": "The Dubai consumer portal can take this complaint."
+     }
+    ],
+    "next_steps": []
+   },
+   "hash": "f44e509e89"
+  },
+  {
+   "day": 0,
    "event": "approval_requested",
    "data": {
     "kind": "complaint",
@@ -55,7 +83,7 @@
      }
     ]
    },
-   "hash": "8aacc5514f"
+   "hash": "7552d3ba05"
   },
   {
    "day": 0,
@@ -69,7 +97,7 @@
     ],
     "text": "Hello, I bought an item (order ORD-55002) for AED 1000 that arrived damaged, and I would like a full refund of AED 1000. Attached: damage_photos, order_email, receipt. Thank you for sorting this out."
    },
-   "hash": "712c43b5fd"
+   "hash": "c57bb4d578"
   },
   {
    "day": 1,
@@ -78,7 +106,7 @@
     "label": "partial_offer",
     "text": "As a goodwill gesture we can offer a partial refund of 50%. This is our final position."
    },
-   "hash": "b30aa4f46e"
+   "hash": "37aeed8b7f"
   },
   {
    "day": 1,
@@ -89,7 +117,7 @@
     "status": "claimed",
     "source": "seller message"
    },
-   "hash": "8f8967702d"
+   "hash": "768fcae0f4"
   },
   {
    "day": 1,
@@ -125,7 +153,7 @@
      }
     ]
    },
-   "hash": "c1c4f7bde9"
+   "hash": "c10bdd12e3"
   },
   {
    "day": 1,
@@ -135,7 +163,7 @@
     "attachments": [],
     "text": "Regarding order ORD-55002: I accept your offer of 50% (AED 500) as settlement of this order, paid to the original payment method. Please confirm the transaction reference."
    },
-   "hash": "e00d521338"
+   "hash": "83e346c9b1"
   },
   {
    "day": 5,
@@ -146,7 +174,7 @@
     "status": "verified",
     "source": "bank ledger"
    },
-   "hash": "5e4b3225ba"
+   "hash": "e08682d5c8"
   },
   {
    "day": 5,
@@ -155,12 +183,12 @@
     "outcome": "settled_partial",
     "why": "accepted 50% per your standing preference; credit seen"
    },
-   "hash": "f5c8499e6e"
+   "hash": "26137b3b69"
   }
  ],
  "outcome": "settled_partial",
  "days": 5,
  "interventions": 3,
  "chain_valid": true,
- "casefile": "# Case file: order ORD-55002\n\n- Merchant: TechHub Dubai\n- Amount: AED 1000\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **settled_partial**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 1000 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| seller offers 50% of the price | claimed (a statement by you or the other party, not independently confirmed) | seller message |\n| AED 500 credited (50%) | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Hello, I bought an item (order ORD-55002) for AED 1000 that arrived damaged, and I would like a full refund of AED 1000. Attached: damage_photos, order_email, receipt. Thank you for sorting this out.\"\n- Day 1: received a reply (read as partial offer): \"As a goodwill gesture we can offer a partial refund of 50%. This is our final position.\"\n- Day 1: sent **accept_offer** with no attachments: \"Regarding order ORD-55002: I accept your offer of 50% (AED 500) as settlement of this order, paid to the original payment method. Please confirm the transaction reference.\"\n- Day 5: closed: accepted 50% per your standing preference; credit seen\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 1 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 11\n- Chain valid: True\n- Final hash: `f5c8499e6e80f302e03419482e242710c8a9d55dfcaf02c3c71fae722975659a`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+ "casefile": "# Case file: order ORD-55002\n\n- Merchant: TechHub Dubai\n- Amount: AED 1000\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **settled_partial**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 1000 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| seller offers 50% of the price | claimed (a statement by you or the other party, not independently confirmed) | seller message |\n| AED 500 credited (50%) | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## How strong is this case? **strong**\n\n- + A receipt proves the purchase.\n- + Photos of the damage are on file.\n- + The Dubai consumer portal can take this complaint.\n\nA transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes.\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Hello, I bought an item (order ORD-55002) for AED 1000 that arrived damaged, and I would like a full refund of AED 1000. Attached: damage_photos, order_email, receipt. Thank you for sorting this out.\"\n- Day 1: received a reply (read as partial offer): \"As a goodwill gesture we can offer a partial refund of 50%. This is our final position.\"\n- Day 1: sent **accept_offer** with no attachments: \"Regarding order ORD-55002: I accept your offer of 50% (AED 500) as settlement of this order, paid to the original payment method. Please confirm the transaction reference.\"\n- Day 5: closed: accepted 50% per your standing preference; credit seen\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 1 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 12\n- Chain valid: True\n- Final hash: `26137b3b6977d56d94b41ad04d6d584eee7cbd39f0aec146aa0cca8745bb935e`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
 }

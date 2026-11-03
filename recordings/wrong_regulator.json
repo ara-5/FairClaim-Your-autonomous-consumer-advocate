@@ -38,6 +38,39 @@
   },
   {
    "day": 0,
+   "event": "assessment",
+   "data": {
+    "stage": "intake",
+    "level": "moderate",
+    "score": 2,
+    "reasons": [
+     {
+      "code": "receipt_ok",
+      "good": true,
+      "text": "A receipt proves the purchase."
+     },
+     {
+      "code": "photos_ok",
+      "good": true,
+      "text": "Photos of the damage are on file."
+     },
+     {
+      "code": "route_sector",
+      "good": false,
+      "text": "The Dubai portal does not cover this sector; the provider's own channel is the route."
+     }
+    ],
+    "next_steps": [
+     {
+      "code": "use_provider_channel",
+      "text": "Complain through the provider's own channel or sector regulator."
+     }
+    ]
+   },
+   "hash": "43068c5df6"
+  },
+  {
+   "day": 0,
    "event": "approval_requested",
    "data": {
     "kind": "complaint",
@@ -55,7 +88,7 @@
      }
     ]
    },
-   "hash": "c29420788e"
+   "hash": "8c9fa70d82"
   },
   {
    "day": 0,
@@ -69,7 +102,7 @@
     ],
     "text": "Dear NetCom Telecom, I report that the item I purchased for AED 450 (order ORD-53004) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days."
    },
-   "hash": "ff906f2f2b"
+   "hash": "a2e5d243d1"
   },
   {
    "day": 1,
@@ -78,7 +111,7 @@
     "label": "denied",
     "text": "We are unable to offer a refund."
    },
-   "hash": "a0dfe40b5d"
+   "hash": "590aeeab18"
   },
   {
    "day": 4,
@@ -86,7 +119,7 @@
    "data": {
     "why": "route sector_channel: the Dubai portal cannot handle this; use the provider's own channel"
    },
-   "hash": "4d4ba4ed06"
+   "hash": "99184af30e"
   },
   {
    "day": 4,
@@ -95,12 +128,12 @@
     "outcome": "explained",
     "why": "out of portal scope"
    },
-   "hash": "475458f8be"
+   "hash": "e979899952"
   }
  ],
  "outcome": "explained",
  "days": 4,
  "interventions": 1,
  "chain_valid": true,
- "casefile": "# Case file: order ORD-53004\n\n- Merchant: NetCom Telecom\n- Amount: AED 450\n- Issue: damaged product\n- Route chosen: sector channel\n- Outcome: **explained**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 450 at NetCom Telecom | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear NetCom Telecom, I report that the item I purchased for AED 450 (order ORD-53004) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as denied): \"We are unable to offer a refund.\"\n- Day 4: explain: route sector_channel: the Dubai portal cannot handle this; use the provider's own channel\n- Day 4: closed: out of portal scope\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n1 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 8\n- Chain valid: True\n- Final hash: `475458f8bee9720afa77b114357e166b60d01cba04fd0191d3d3bfc3206fe383`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+ "casefile": "# Case file: order ORD-53004\n\n- Merchant: NetCom Telecom\n- Amount: AED 450\n- Issue: damaged product\n- Route chosen: sector channel\n- Outcome: **explained**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 450 at NetCom Telecom | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n\n## How strong is this case? **moderate**\n\n- + A receipt proves the purchase.\n- + Photos of the damage are on file.\n- - The Dubai portal does not cover this sector; the provider's own channel is the route.\n\nWhat would strengthen it:\n- Complain through the provider's own channel or sector regulator.\n\nA transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes.\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"Dear NetCom Telecom, I report that the item I purchased for AED 450 (order ORD-53004) arrived damaged. I request a full refund of AED 450. Attached: damage_photos, order_email, receipt. Please respond within 5 working days.\"\n- Day 1: received a reply (read as denied): \"We are unable to offer a refund.\"\n- Day 4: explain: route sector_channel: the Dubai portal cannot handle this; use the provider's own channel\n- Day 4: closed: out of portal scope\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n1 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 9\n- Chain valid: True\n- Final hash: `e9798999527132247c9889a59b3f304e6a0224989bb9141ea3bbc8a5c0e2f5c0`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
 }

@@ -28,6 +28,15 @@ def build_markdown(audit: AuditLog, case, outcome: str, route: str) -> str:
         d = e["data"]
         L.append(f"| {d['value']} | {d['status']} ({STATUS_NOTE[d['status']]}) | {d['source']} |")
 
+    assessments = [e for e in audit.entries if e["event"] == "assessment"]
+    if assessments:
+        a = assessments[-1]["data"]
+        L += ["", f"## How strong is this case? **{a['level']}**", ""]
+        L += [f"- {'+' if r['good'] else '-'} {r['text']}" for r in a["reasons"]]
+        if a["next_steps"]:
+            L += ["", "What would strengthen it:"] + [f"- {n['text']}" for n in a["next_steps"]]
+        L += ["", "A transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes."]
+
     L += ["", "## Timeline", ""]
     for e in audit.entries:
         d, day = e["data"], e["day"]

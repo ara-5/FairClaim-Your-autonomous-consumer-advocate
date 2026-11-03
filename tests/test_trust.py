@@ -235,3 +235,23 @@ def test_study_messages_pass_the_gate_and_arms_differ(tmp_path, monkeypatch):
     a = study.analyse(study.load_results())["screen"]
     assert a["bad_blocked"] == 10 and a["clean_blocked"] == 10
     assert study.assign_arm() == "plain"
+
+
+def test_case_strength_is_honest_and_does_not_change_outcomes():
+    from fairclaim.models import PORTAL, SECTOR
+    from fairclaim.strength import assess
+    case = demo_laptop().case
+    strong = assess(case, {"receipt", "damage_photos", "unboxing_video", "delivery_note"}, PORTAL, True)
+    assert strong["level"] == "strong" and not strong["next_steps"]
+    weak = assess(case, {"receipt", "damage_photos"}, PORTAL, True)       # seller blames user, nothing to rebut with
+    assert weak["level"] == "weak" and weak["next_steps"][0]["code"] == "get_unboxing_video"
+    assert assess(case, set(), PORTAL, False)["level"] == "weak"           # no receipt
+    assert assess(case, {"receipt", "damage_photos"}, SECTOR, False)["level"] == "moderate"
+
+
+def test_assessment_event_and_casefile_section():
+    from fairclaim.server import execute
+    r = execute("weak_evidence")
+    stages = [(e["data"]["stage"], e["data"]["level"]) for e in r["events"] if e["event"] == "assessment"]
+    assert stages == [("intake", "strong"), ("after_denial", "weak")]
+    assert "How strong is this case? **weak**" in r["casefile"] and "unboxing video" in r["casefile"]

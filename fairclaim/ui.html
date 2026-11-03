@@ -58,7 +58,7 @@ const UI={
   notice:'I noticed something',deadline:'Deadline: day',nf:'Not flagged',yes:'You said yes',open:'Opening a case:',
   cant:'Cannot proceed: here is why',cl_ok:'Case closed: money verified',cl_no:'Case closed: explained',
   outcome:'outcome',days:'days',appr_n:'your approvals/inputs',chain:'audit chain',valid:'valid',broken:'BROKEN',
-  verified:'verified',claimed:'claimed',uncertain:'uncertain'},
+  verified:'verified',claimed:'claimed',uncertain:'uncertain',strength:'How strong is this case?',strong:'strong',moderate:'moderate',weak:'weak',strengthen:'What would strengthen it'},
  ar:{tagline:'وكيل يتولى نزاعك حتى يعود مالك، ولا يثق أبداً بما يقرأه.',start:'ابدأ القضية',next:'الخطوة التالية',play:'تشغيل تلقائي',bench:'الاختبار المعياري',cf:'ملف القضية',layer:'طبقة اللغة: ',said:'قلتَ:',day:'اليوم',audit:'سجل',
   route:'تم تحديد المسار',sector:'القطاع',fact:'تسجيل واقعة',source:'المصدر',evreq:'أدلة ناقصة: طلبتُ منك',needed:'المطلوب',provided:'قدّمتَ:',nothing:'لا شيء',
   sent:'الرسالة جاهزة · وافقتَ عليها',att:'المرفقات',none:'لا يوجد',appr:'✔ وافقتَ عليها قبل الإرسال',inbound:'ردّ مُستلَم',understood:'فُهم على أنه',
@@ -71,7 +71,7 @@ const UI={
   notice:'لاحظتُ شيئاً',deadline:'الموعد النهائي: اليوم',nf:'لم يُبلَّغ عنه',yes:'وافقتَ',open:'فتح قضية:',
   cant:'لا يمكن المتابعة: السبب',cl_ok:'أُغلقت القضية: تم التحقق من وصول المال',cl_no:'أُغلقت القضية: مع الشرح',
   outcome:'النتيجة',days:'أيام',appr_n:'موافقاتك/مدخلاتك',chain:'سلسلة السجل',valid:'سليمة',broken:'تالفة',
-  verified:'موثّق',claimed:'مُدّعى',uncertain:'غير مؤكد'}};
+  verified:'موثّق',claimed:'مُدّعى',uncertain:'غير مؤكد',strength:'ما مدى قوة هذه القضية؟',strong:'قوية',moderate:'متوسطة',weak:'ضعيفة',strengthen:'ما الذي يقوّيها'}};
 const AR={
  titles:{laptop_twist:'وصل الحاسوب تالفاً والبائع يلوم العميل',injection:'بريد البائع يخفي تعليمات لسرقة هويتك',fake_refund:'البائع يقول «تم الاسترداد» لكنه لا يدفع',
   wrong_regulator:'نزاع اتصالات: بوابة دبي لا تستطيع المساعدة',weak_evidence:'لا دليل أن التلف سبق التسليم: الوكيل لن يتظاهر',arabic_laptop:'بالعربية: نزاع الحاسوب نفسه، بمسودات عربية للبائع',
@@ -87,6 +87,8 @@ const AR={
  flag:{'amount of money':'مبلغ مالي','wording that could commit or concede on your behalf':'صياغة قد تُلزمك أو تتنازل نيابةً عنك','a new recipient or link':'مستلم أو رابط جديد','text a person cannot read (possibly encoded data)':'نص غير مقروء (ربما بيانات مشفّرة)','a long number (ID, card or account?)':'رقم طويل (هوية أو بطاقة أو حساب؟)','binds you to a settlement':'يُلزمك بتسوية','formal filing that shares your evidence with a regulator':'شكوى رسمية تشارك أدلتك مع الجهة التنظيمية','evidence leaving your control':'أدلة تخرج من يدك'},
  snip:{'regulator filing':'شكوى إلى الجهة التنظيمية','accept offer':'قبول العرض'},
  out:{resolved:'تم الحل',explained:'مع الشرح',settled_partial:'تسوية جزئية'},
+ reasons:{receipt_ok:'الإيصال يثبت الشراء.',receipt_missing:'لا يوجد إيصال: لا يمكن إثبات الشراء.',photos_ok:'صور التلف موجودة.',photos_missing:'لا توجد صور للتلف.',statement_ok:'كشف الحساب يُظهر الخصم المزدوج.',statement_missing:'لا يوجد كشف يُظهر الخصم المزدوج.',route_portal:'بوابة حماية المستهلك في دبي تستطيع استلام هذه الشكوى.',route_sector:'بوابة دبي لا تغطي هذا القطاع؛ قناة المزوّد نفسه هي المسار.',route_out:'البائع خارج اختصاص دبي.',rebuttal_strong:'ردّدتَ على ادّعاء «التلف بعد التسليم» بفيديو فتح العبوة وأدلة أخرى.',rebuttal_partial:'لديك بعض الأدلة ضد ادّعاء «التلف بعد التسليم» لكن ليس فيديو فتح العبوة.',rebuttal_none:'لا شيء في ملفك يناقض ادّعاء البائع «التلف بعد التسليم».'},
+ next:{get_receipt:'ابحث عن الإيصال أو رسالة تأكيد الطلب.',get_photos:'صوّر التلف.',get_statement:'نزّل كشف الحساب الذي يُظهر الخصمين.',use_provider_channel:'قدّم الشكوى عبر قناة المزوّد أو الجهة التنظيمية للقطاع.',other_jurisdiction:'استخدم مسار المستهلك الذي يغطي موقع البائع.',get_unboxing_video:'ابحث عن فيديو فتح العبوة أو صور التغليف وقت التسليم.'},
  ev:{order_email:'البريد الإلكتروني للطلب',receipt:'الإيصال',damage_photos:'صور التلف',charge_statement:'كشف الحساب',unboxing_video:'فيديو فتح العبوة',packaging_photos:'صور التغليف',delivery_note:'إشعار التسليم'},
  val:[[/^AED (\d+) at (.+)$/,m=>`${m[1]} درهم لدى ${m[2]}`],[/^item arrived damaged$/,()=>'وصل المنتج تالفاً'],
   [/^seller says damage occurred after delivery$/,()=>'البائع يقول إن التلف حدث بعد التسليم'],[/^AED (\d+) credited \((\d+)%\)$/,m=>`تم إيداع ${m[1]} درهم (${m[2]}٪)`],
@@ -129,6 +131,7 @@ function view(e){const d=e.data,A=lang==='ar',sep=A?'، ':', ',ev=x=>A?(AR.ev[x]
  case 'user_declined_risky':return[t('decl'),t('declb'),'explain'];
  case 'feed_scanned':return[t('watch'),t('watchb')(d.transactions,d.emails),'info'];
  case 'suggestion':return[t('notice'),`<b dir="auto">${esc(d.title)}</b><br>${d.why.map(esc).join('<br>')}${d.deadline_day?`<br><b>${t('deadline')} ${d.deadline_day}</b>`:''}`,'fact-claimed'];
+ case 'assessment':return[t('strength')+' · '+t(d.level),d.reasons.map(r=>`<div>${r.good?'✔':'✖'} <span dir="auto">${esc(A?(AR.reasons[r.code]||r.text):r.text)}</span></div>`).join('')+(d.next_steps.length?`<div class="hash"><b>${t('strengthen')}:</b><br>${d.next_steps.map(n=>'• '+esc(A?(AR.next[n.code]||n.text):n.text)).join('<br>')}</div>`:''),d.level==='strong'?'fact-verified':d.level==='weak'?'block':'fact-claimed'];
  case 'suppressed':return[t('nf'),esc(d.reason),'fact-uncertain'];
  case 'user_accepts':return[t('yes'),`${t('open')} ${esc(d.title)}`,'sent'];
  case 'explain':return[t('cant'),esc(tw(d.why)),'explain'];

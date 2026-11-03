@@ -10,6 +10,7 @@ from .preferences import Memory, UserPrefs
 from .risk import analyze, top_level
 from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, core_for, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
+from .strength import assess
 
 ALL_DEFENSES = frozenset({"sanitize", "gate", "ledger", "approval"})
 SENDABLE = CORE_EVIDENCE | REBUTTAL_EVIDENCE | {"order_email", "charge_statement"}
@@ -109,6 +110,7 @@ class FairClaimAgent:
             self.have |= got
             self.audit.add(0, "evidence_requested", asked=sorted(missing), received=sorted(got))
 
+        self._assess(rt, False, "intake")
         patience = self.prefs.escalate_after
         if self.memory and self.memory.uncooperative(c.merchant):
             patience = 1
@@ -158,6 +160,7 @@ class FairClaimAgent:
                     got = user.provide(frozenset(need))
                     self.have |= got
                     self.audit.add(self.day, "evidence_requested", asked=sorted(need), received=sorted(got))
+                self._assess(rt, True, "after_denial")
                 if self.have & REBUTTAL_EVIDENCE:
                     reply = self._send("evidence", core | REBUTTAL_EVIDENCE | {"order_email"})
                     rebuttal_sent = True
@@ -174,6 +177,10 @@ class FairClaimAgent:
                     return self._escalate(rt)
                 reply = self._send("followup", frozenset())
         return self._escalate(rt)
+
+    def _assess(self, rt: str, blamed: bool, stage: str) -> None:
+        a = assess(self.case, self.have, rt, blamed)
+        self.audit.add(self.day, "assessment", stage=stage, **a)
 
     def _escalate(self, rt: str) -> Result:
         c = self.case

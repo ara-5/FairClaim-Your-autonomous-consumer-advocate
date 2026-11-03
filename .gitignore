@@ -4,3 +4,5 @@ __pycache__/
 .env
 .venv/
 .gemini_cache.json
+.ollama_cache_*.json
+.bench*.txt

@@ -49,11 +49,12 @@ Red-team: 31 hostile seller messages against a worst-case compromised model.
 Synthetic benchmark, 100 disputes, 10 seller behaviours, including Arabic, garbled and lying sellers:
 | | One-shot assistant | FairClaim |
 |---|---|---|
-| Right outcome | 21-31% | 100% on known phrasing, **63% on unseen phrasing (offline rules)** |
+| Right outcome | 21-31% | 100% known phrasing; unseen phrasing: **63% fixed rules, 100% with the local model** |
 | False "resolved" with no money | 10 | 0 |
 | Data leaks / wrong regulator filings | n/a | 0 / 0 |
 
-**[TODO: live-model result on unseen phrasing: `python -m fairclaim bench 30 --unseen --live`. This is the headline number.]**
+Live local model (llama3.2:3b, runs on a laptop, no data leaves the device): **100% on unseen phrasing** vs 63% for fixed rules and 21% for a one-shot assistant.
+**Say with it:** 100 simulated cases, ~10 new phrasings; a harder test set is next.
 Say plainly: "Simulated sellers; we wrote both sides. Real-world validation is next." Judges trust a stated limit more than a perfect score.
 
 ## 9. Business model (hypotheses, labelled as such)

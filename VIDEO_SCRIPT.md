@@ -19,8 +19,8 @@ Cut candidates if you run over: the hidden-instructions segment (keep the red-te
 Do not add: market-size claims, "AI-powered" slogans, or any number you have not measured.
 
 ## If you have the live-model result
-Replace the 1:45-1:55 line with: "On seller replies it had never seen, the live model got [X]% of cases right, against 63% for fixed rules."
-Only say this if the benchmark was actually run and the number is in the repo.
+Replace the 1:45-1:55 line with: "On seller replies it had never seen, a small model running on my own laptop got every one of 100 test cases right, against 63% for fixed rules. Nothing leaves the device."
+This number is measured (README, "Live-model result"). Keep the "100 simulated cases" caveat in the voiceover or on a caption.
 
 ## Recording checklist
 - [ ] Replay mode on, internet off, no notifications.

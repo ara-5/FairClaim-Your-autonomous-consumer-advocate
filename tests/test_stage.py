@@ -75,3 +75,22 @@ def test_replay_mode_serves_recordings_without_running_the_agent(monkeypatch):
     r = c.get("/api/run/laptop_twist").json()
     assert r["outcome"] == "resolved" and r["chain_valid"]
     assert "Case file" in c.get("/api/casefile/laptop_twist").text
+
+
+def test_ollama_brain_refuses_cloud_models(monkeypatch):
+    import pytest
+    from fairclaim.brain import OllamaBrain
+    monkeypatch.setenv("OLLAMA_MODEL", "glm-5.2:cloud")
+    monkeypatch.delenv("OLLAMA_ALLOW_CLOUD", raising=False)
+    with pytest.raises(ValueError, match="cloud"):
+        OllamaBrain()
+
+
+def test_ollama_brain_uses_model_label_caches_it_and_falls_back_on_bad_output(tmp_path, monkeypatch):
+    from fairclaim.brain import OllamaBrain
+    monkeypatch.setenv("OLLAMA_MODEL", "fake:1b")
+    answers = iter(['{"label": "refund_claimed"}', "not json"])
+    monkeypatch.setattr(OllamaBrain, "_post", lambda self, payload, timeout=60: {"message": {"content": next(answers)}})
+    b = OllamaBrain(cache_path=str(tmp_path / "c.json"))   # warm-up consumes the first answer
+    assert b.classify("Refund approved, funds on the way.") == "stall"  # bad output -> rule fallback (rules say stall), not cached
+    assert "Refund approved, funds on the way." not in b.cache

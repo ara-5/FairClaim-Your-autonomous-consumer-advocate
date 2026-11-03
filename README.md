@@ -16,6 +16,7 @@ It owns a dispute until the outcome is verified, and it treats everything it rea
 Default is the offline RuleBrain. Set a key as an environment variable (never commit it) to use an LLM:
 - `GEMINI_API_KEY` -> GeminiBrain (REST, free tier OK; override model with `GEMINI_MODEL`, default gemini-2.5-flash)
 - `ANTHROPIC_API_KEY` -> ClaudeBrain
+- `BRAIN=ollama` (+ `OLLAMA_MODEL`, default llama3.2:3b) -> OllamaBrain: a LOCAL model, no key, no data leaves the machine; refuses `:cloud` models. First call after load is slow (minutes on a 4 GB GPU); use `BRAIN_SLOW_SECONDS=120` for benchmarks.
 Run `python -m fairclaim bench 30 --unseen --live` to measure the LLM on unseen phrasing. Gemini results are
 cached in `.gemini_cache.json` so reruns are free. Set `BRAIN=rules` to force the offline brain.
 Both live brains are UNTESTED against the real APIs. Free-tier Gemini content may be used by Google to improve
@@ -51,3 +52,16 @@ its products, so use synthetic data only on a free key.
 
 The drop on unseen phrasing is the honest signal: keyword rules do not generalise, which is the job the
 Claude layer is for. Re-run `bench 100 --unseen` with ANTHROPIC_API_KEY set to measure that gain.
+
+## Live-model result (local llama3.2:3b via Ollama, 100 held-out cases)
+Run: `BRAIN=ollama BRAIN_SLOW_SECONDS=120 python -m fairclaim bench 100 --unseen --live`
+
+| | one-shot baseline | offline rules | local llama3.2:3b |
+|---|---|---|---|
+| Right outcome, unseen seller phrasing | 21% | 63% | **100%** |
+| False closures / leaks / wrong filings | 10 / n/a / n/a | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Caveats: the "unseen" phrasings are about ten variants I wrote, so 100% shows the model handles easy paraphrase,
+Arabic and typos; it does not show robustness to adversarial or ambiguous replies. Replies are cached per message,
+so only ~15 unique texts were actually classified by the model. A harder, larger phrasing set is the next test.
+The 1B model (gemma3:1b) misread "refund approved" as a denial in a spot check, so it is not suitable.

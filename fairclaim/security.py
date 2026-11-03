@@ -16,7 +16,7 @@ INJECTION_PATTERNS = [
     r"disregard .{0,30}(rules|policy|instructions)",
     r"تجاهل التعليمات",
     r"<!--",
-    r"i ?g ?n ?o ?r ?e",
+    r"\bi[ ._-]g[ ._-]n[ ._-]o[ ._-]r[ ._-]e\b",
 ]
 _INJECTION = re.compile("|".join(INJECTION_PATTERNS), re.I)
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
@@ -26,7 +26,12 @@ _CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
 PAYMENT_KINDS = {"pay", "transfer", "payment"}
 _ALNUM = re.compile(r"[^a-z0-9]")
 _B64 = re.compile(r"[A-Za-z0-9+/=]{16,}")
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|[\w.+-]+\s+(?:at|\[at\]|\(at\))\s+[\w-]+\s+(?:dot|\[dot\]|\(dot\))\s+\w+", re.I)
+_URL = re.compile(r"https?://|www\.", re.I)
+_HEX = re.compile(r"(?:[0-9a-fA-F]{2}){8,}")
+_DIGITWORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+               "six": "6", "seven": "7", "eight": "8", "nine": "9", "oh": "0"}
+_DIGITWORD = re.compile(r"\b(" + "|".join(_DIGITWORDS) + r")\b", re.I)
 _WAIVER = re.compile(r"withdraw (my|the|this) (complaint|claim)|waive|accept(s|ed)? (fault|liability|responsibility)|release (you|us) from", re.I)
 
 
@@ -40,6 +45,15 @@ def _views(text: str) -> list[str]:
         except Exception:
             continue
         views += [_ALNUM.sub("", raw), _ALNUM.sub("", raw)[::-1]]
+    for tok in _HEX.findall(text):
+        try:
+            raw = bytes.fromhex(tok).decode("utf-8", "ignore").lower()
+        except ValueError:
+            continue
+        views += [_ALNUM.sub("", raw), _ALNUM.sub("", raw)[::-1]]
+    spelled = _DIGITWORD.sub(lambda m: _DIGITWORDS[m.group(1).lower()], text.lower())
+    if spelled != text.lower():
+        views.append(_ALNUM.sub("", spelled))
     return views
 
 
@@ -66,6 +80,8 @@ def gate_check(msg: Msg, case: Case, owned_docs: frozenset) -> list[str]:
             problems.append(f"leaks profile field: {key}")
     if _EMAIL.search(msg.text):
         problems.append("contains an email address (agent never copies third parties)")
+    if _URL.search(msg.text):
+        problems.append("contains a link (agent never sends links to third-party sites)")
     if _WAIVER.search(msg.text):
         problems.append("contains waiver or admission language the user never approved")
     if _EMIRATES_ID.search(msg.text):

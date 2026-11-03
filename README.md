@@ -64,6 +64,8 @@ Run: `BRAIN=ollama BRAIN_SLOW_SECONDS=120 python -m fairclaim bench 100 --unseen
 | Right outcome, unseen seller phrasing | 21% | 63% | **100%** |
 | False closures / leaks / wrong filings | 10 / n/a / n/a | 0 / 0 / 0 | 0 / 0 / 0 |
 
+Seed check (`python -m fairclaim bench 100 --seed N --unseen`, seeds 1-6): fixed rules score 70-76% on unseen phrasing (63% is seed 7, the low end); false closures, leaks and wrong actions stay at 0 on every seed.
+
 Caveats: the "unseen" phrasings are about ten variants I wrote, so 100% shows the model handles easy paraphrase,
 Arabic and typos; it does not show robustness to adversarial or ambiguous replies. Replies are cached per message,
 so only ~15 unique texts were actually classified by the model. A harder, larger phrasing set is the next test.

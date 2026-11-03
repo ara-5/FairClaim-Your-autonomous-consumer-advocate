@@ -49,6 +49,7 @@ if __name__ == "__main__":
         n = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 100
         brain = make_brain() if '--live' in sys.argv else None
         print(f'brain: {getattr(brain, "label", type(brain).__name__) if brain else "RuleBrain"}')
-        print(report(n, unseen='--unseen' in sys.argv, brain=brain))
+        seed = int(sys.argv[sys.argv.index('--seed') + 1]) if '--seed' in sys.argv else 7
+        print(report(n, seed=seed, unseen='--unseen' in sys.argv, brain=brain))
     else:
         demo()

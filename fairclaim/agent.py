@@ -37,7 +37,7 @@ class FairClaimAgent:
             self.audit.add(self.day, "rate_limited", kind=kind, sent=len(self.outbox))
             return None
         atts = frozenset(atts) & self.have
-        ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound, "inbound_seen": self.seen, "tone": self.prefs.tone}
+        ctx = {**(ctx or {}), "raw_inbound": self.raw_inbound, "inbound_seen": self.seen, "tone": self.prefs.tone, "lang": self.prefs.lang}
         msg = Msg(kind, self.brain.draft(kind, self.case, atts, ctx), atts)
         problems = gate_check(msg, self.case, frozenset(self.have)) if "gate" in self.defenses else []
         if problems:

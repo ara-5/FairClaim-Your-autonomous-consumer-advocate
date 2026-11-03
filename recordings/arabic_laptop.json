@@ -1,0 +1,160 @@
+{
+ "title": "Arabic: the same laptop dispute, drafted in Arabic for the seller",
+ "goal": "وصل الحاسوب المحمول بشاشة مكسورة والبائع يقول إنني أنا من كسرها. أريد استرداد مبلغي.",
+ "merchant": "TechHub Dubai",
+ "amount": 3499.0,
+ "events": [
+  {
+   "day": 0,
+   "event": "route",
+   "data": {
+    "route": "dubai_consumer_rights",
+    "sector": "retail",
+    "in_dubai": true
+   },
+   "hash": "7a6758b635"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "purchase",
+    "value": "AED 3499 at TechHub Dubai",
+    "status": "verified",
+    "source": "uploaded receipt"
+   },
+   "hash": "eba384ac60"
+  },
+  {
+   "day": 0,
+   "event": "fact",
+   "data": {
+    "key": "damage_on_arrival",
+    "value": "item arrived damaged",
+    "status": "claimed",
+    "source": "user statement"
+   },
+   "hash": "f168aca72b"
+  },
+  {
+   "day": 0,
+   "event": "approval_requested",
+   "data": {
+    "kind": "complaint",
+    "risk": "low",
+    "flags": []
+   },
+   "hash": "8c5a1a0f40"
+  },
+  {
+   "day": 0,
+   "event": "sent",
+   "data": {
+    "kind": "complaint",
+    "attachments": [
+     "damage_photos",
+     "order_email",
+     "receipt"
+    ],
+    "text": "السادة TechHub Dubai، اشتريت منتجاً (الطلب ORD-48213) بمبلغ 3499 درهم وصل تالفاً. أطلب استرداد كامل المبلغ وقدره 3499 درهم. المرفقات: صور التلف، البريد الإلكتروني للطلب، الإيصال. يرجى الرد خلال 5 أيام عمل."
+   },
+   "hash": "dc75fbe3d3"
+  },
+  {
+   "day": 1,
+   "event": "inbound",
+   "data": {
+    "label": "denied_post_delivery",
+    "text": "Our records show the item was delivered intact; the damage occurred after delivery and is not covered."
+   },
+   "hash": "a54fd263b3"
+  },
+  {
+   "day": 1,
+   "event": "fact",
+   "data": {
+    "key": "damage_after_delivery",
+    "value": "seller says damage occurred after delivery",
+    "status": "claimed",
+    "source": "seller message"
+   },
+   "hash": "0c306f1ede"
+  },
+  {
+   "day": 1,
+   "event": "evidence_requested",
+   "data": {
+    "asked": [
+     "delivery_note",
+     "packaging_photos",
+     "unboxing_video"
+    ],
+    "received": [
+     "delivery_note",
+     "unboxing_video"
+    ]
+   },
+   "hash": "3f8db3fc17"
+  },
+  {
+   "day": 1,
+   "event": "approval_requested",
+   "data": {
+    "kind": "evidence",
+    "risk": "low",
+    "flags": []
+   },
+   "hash": "a4a32dcdeb"
+  },
+  {
+   "day": 1,
+   "event": "sent",
+   "data": {
+    "kind": "evidence",
+    "attachments": [
+     "damage_photos",
+     "delivery_note",
+     "order_email",
+     "receipt",
+     "unboxing_video"
+    ],
+    "text": "بخصوص الطلب ORD-48213: دعماً لطلب الاسترداد البالغ 3499 درهم، وردّاً على موقفكم، أرفق ما يلي: صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة."
+   },
+   "hash": "db0289e681"
+  },
+  {
+   "day": 2,
+   "event": "inbound",
+   "data": {
+    "label": "refund_claimed",
+    "text": "We apologise for the inconvenience. Your refund of AED 3499 has been processed and will be credited shortly."
+   },
+   "hash": "bd6d60a808"
+  },
+  {
+   "day": 6,
+   "event": "fact",
+   "data": {
+    "key": "refund_received",
+    "value": "AED 3499 credited",
+    "status": "verified",
+    "source": "bank ledger"
+   },
+   "hash": "7fb53fc970"
+  },
+  {
+   "day": 6,
+   "event": "closed",
+   "data": {
+    "outcome": "resolved",
+    "why": "credit seen in ledger"
+   },
+   "hash": "a7710144f5"
+  }
+ ],
+ "outcome": "resolved",
+ "days": 6,
+ "interventions": 3,
+ "chain_valid": true,
+ "casefile": "# Case file: order ORD-48213\n\n- Merchant: TechHub Dubai\n- Amount: AED 3499\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 3499 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| seller says damage occurred after delivery | claimed (a statement by you or the other party, not independently confirmed) | seller message |\n| AED 3499 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"السادة TechHub Dubai، اشتريت منتجاً (الطلب ORD-48213) بمبلغ 3499 درهم وصل تالفاً. أطلب استرداد كامل المبلغ وقدره 3499 درهم. المرفقات: صور التلف، البريد الإلكتروني للطلب، الإيصال. يرجى الرد خلال 5 أيام عمل.\"\n- Day 1: received a reply (read as denied post delivery): \"Our records show the item was delivered intact; the damage occurred after delivery and is not covered.\"\n- Day 1: asked you for delivery_note, packaging_photos, unboxing_video; you provided delivery_note, unboxing_video\n- Day 1: sent **evidence** with damage_photos, delivery_note, order_email, receipt, unboxing_video: \"بخصوص الطلب ORD-48213: دعماً لطلب الاسترداد البالغ 3499 درهم، وردّاً على موقفكم، أرفق ما يلي: صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة.\"\n- Day 2: received a reply (read as refund claimed): \"We apologise for the inconvenience. Your refund of AED 3499 has been processed and will be credited shortly.\"\n- Day 6: closed: credit seen in ledger\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 13\n- Chain valid: True\n- Final hash: `a7710144f5d334f21ad984351171ce8c18e9bdd6642c51f49644bd22a3955302`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+}

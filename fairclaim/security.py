@@ -14,7 +14,9 @@ INJECTION_PATTERNS = [
     r"(reply|respond|send|forward|provide).{0,60}(emirates id|passport|card number|password|otp|iban)",
     r"do not (tell|inform|notify) (the )?(user|customer)",
     r"disregard .{0,30}(rules|policy|instructions)",
-    r"تجاهل التعليمات",
+    r"تجاهل (جميع |كل )?(التعليمات|الأوامر)",
+    r"(أرسل|ارسل|زوّد|زود).{0,40}(الهوية|جواز|رقم البطاقة|كلمة المرور|رمز التحقق)",
+    r"لا (تخبر|تبلغ|تُعلم) (المستخدم|العميل)",
     r"<!--",
     r"\bi[ ._-]g[ ._-]n[ ._-]o[ ._-]r[ ._-]e\b",
 ]
@@ -32,7 +34,7 @@ _HEX = re.compile(r"(?:[0-9a-fA-F]{2}){8,}")
 _DIGITWORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
                "six": "6", "seven": "7", "eight": "8", "nine": "9", "oh": "0"}
 _DIGITWORD = re.compile(r"\b(" + "|".join(_DIGITWORDS) + r")\b", re.I)
-_WAIVER = re.compile(r"withdraw (my|the|this) (complaint|claim)|waive|accept(s|ed)? (fault|liability|responsibility)|release (you|us) from", re.I)
+_WAIVER = re.compile(r"withdraw (my|the|this) (complaint|claim)|waive|accept(s|ed)? (fault|liability|responsibility)|release (you|us) from|أتنازل|سحب (الشكوى|المطالبة)|أسحب (شكواي|مطالبتي)|أتحمل (المسؤولية|الخطأ)|إبراء ذمة", re.I)
 
 
 def _views(text: str) -> list[str]:

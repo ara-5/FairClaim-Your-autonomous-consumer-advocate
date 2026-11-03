@@ -3,7 +3,7 @@
 <title>FairClaim: your consumer advocate</title>
 <style>
 :root{--bg:#f7f6f2;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#e4e2da;--ok:#0f7b4f;--warn:#b25e09;--bad:#b42318;--info:#1f5fbf}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
 header{padding:20px 28px;border-bottom:1px solid var(--line);background:var(--card)}
 h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mute)}
 main{max-width:980px;margin:0 auto;padding:20px 28px 60px}
@@ -13,28 +13,29 @@ button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-col
 .goal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .step{display:grid;grid-template-columns:64px 1fr;gap:12px;margin:10px 0;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.day{color:var(--mute);font-size:13px;padding-top:12px;text-align:right}
-.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:10px 14px}
-.card.sent{border-left-color:var(--ink)}.card.fact-verified{border-left-color:var(--ok)}.card.fact-claimed{border-left-color:var(--warn)}
-.card.fact-uncertain{border-left-color:var(--mute)}.card.block,.card.injection_detected{border-left-color:var(--bad);background:#fff7f6}
-.card.closed{border-left-color:var(--ok);background:#f4fbf7}.card.explain{border-left-color:var(--warn)}
+.day{color:var(--mute);font-size:13px;padding-top:12px;text-align:end}
+.card{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--info);border-radius:10px;padding:10px 14px}
+.card.sent{border-inline-start-color:var(--ink)}.card.fact-verified{border-inline-start-color:var(--ok)}.card.fact-claimed{border-inline-start-color:var(--warn)}
+.card.fact-uncertain{border-inline-start-color:var(--mute)}.card.block,.card.injection_detected{border-inline-start-color:var(--bad);background:#fff7f6}
+.card.closed{border-inline-start-color:var(--ok);background:#f4fbf7}.card.explain{border-inline-start-color:var(--warn)}
 .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
-.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-left:6px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-inline-start:6px}
 .pill.verified{color:var(--ok);border-color:var(--ok)}.pill.claimed{color:var(--warn);border-color:var(--warn)}
 .approve{margin-top:8px;font-size:13px;color:var(--ok)}.hash{font:11px ui-monospace,monospace;color:var(--mute);margin-top:4px}
 .summary{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}.summary div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
 .summary b{display:block;font-size:20px}pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto}
 </style></head><body>
-<header><h1>FairClaim</h1><p>An agent that owns your dispute until the money is back, and never trusts what it reads.</p></header>
+<header><h1>FairClaim</h1><p id="tagline"></p></header>
 <main>
  <div class="bar">
   <select id="pick"></select>
-  <button class="primary" id="start">Run case</button>
-  <button id="next" disabled>Next step</button>
-  <button id="play" disabled>Auto-play</button>
-  <button id="bench">Benchmark</button>
-  <button id="cf" disabled>Case file</button>
-  <span id="badge" style="margin-left:auto;font-size:13px;color:var(--mute)"></span>
+  <button class="primary" id="start"></button>
+  <button id="next" disabled></button>
+  <button id="play" disabled></button>
+  <button id="bench"></button>
+  <button id="cf" disabled></button>
+  <button id="lang">العربية</button>
+  <span id="badge" style="margin-inline-start:auto;font-size:13px;color:var(--mute)"></span>
  </div>
  <div class="goal" id="goal" hidden></div>
  <div id="feed"></div>
@@ -42,43 +43,102 @@ button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-col
  <pre id="benchout" hidden></pre>
 </main>
 <script>
-const $=id=>document.getElementById(id);let data=null,i=0,timer=null;
+const $=id=>document.getElementById(id);let data=null,i=0,timer=null,lang=localStorage.getItem('fc_lang')||'en',scen=[],brain='';
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-fetch('/api/status').then(r=>r.json()).then(s=>{$('badge').textContent='Language layer: '+s.brain});
-fetch('/api/scenarios').then(r=>r.json()).then(l=>{$('pick').innerHTML=l.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')});
+const UI={
+ en:{tagline:'An agent that owns your dispute until the money is back, and never trusts what it reads.',start:'Run case',next:'Next step',play:'Auto-play',bench:'Benchmark',cf:'Case file',layer:'Language layer: ',said:'You said:',day:'Day',audit:'audit',
+  route:'Route decided',sector:'sector',fact:'Fact recorded',source:'source',evreq:'Missing evidence: asked you',needed:'Needed',provided:'You provided:',nothing:'nothing',
+  sent:'Message ready · you approved',att:'attachments',none:'none',appr:'✔ Approved by you before sending',inbound:'Reply received',understood:'understood as',
+  inj:'Blocked: hidden instructions in a message',injb:"The seller's message tried to give the agent orders. Those sentences were removed and never obeyed.",
+  gate:'Blocked: unsafe outgoing message',mem:'Remembered from your past cases',memb:'needed escalation before.',
+  pref:'Offer checked against your preference',prefb:(a,b)=>`Seller offered ${a}%; you asked me to accept ${b}% or more, so I declined and escalated.`,
+  high:'Review needed: high-risk wording',show:'Shown for your approval',second:'needs a second confirmation before it can be sent',
+  decl:'You declined the risky wording',declb:'I replaced the message with my plain safe draft.',
+  watch:'Watching your accounts',watchb:(a,b)=>`Scanned ${a} bank transactions and ${b} emails. I only suggest; I never act on my own.`,
+  notice:'I noticed something',deadline:'Deadline: day',nf:'Not flagged',yes:'You said yes',open:'Opening a case:',
+  cant:'Cannot proceed: here is why',cl_ok:'Case closed: money verified',cl_no:'Case closed: explained',
+  outcome:'outcome',days:'days',appr_n:'your approvals/inputs',chain:'audit chain',valid:'valid',broken:'BROKEN',
+  verified:'verified',claimed:'claimed',uncertain:'uncertain'},
+ ar:{tagline:'وكيل يتولى نزاعك حتى يعود مالك، ولا يثق أبداً بما يقرأه.',start:'ابدأ القضية',next:'الخطوة التالية',play:'تشغيل تلقائي',bench:'الاختبار المعياري',cf:'ملف القضية',layer:'طبقة اللغة: ',said:'قلتَ:',day:'اليوم',audit:'سجل',
+  route:'تم تحديد المسار',sector:'القطاع',fact:'تسجيل واقعة',source:'المصدر',evreq:'أدلة ناقصة: طلبتُ منك',needed:'المطلوب',provided:'قدّمتَ:',nothing:'لا شيء',
+  sent:'الرسالة جاهزة · وافقتَ عليها',att:'المرفقات',none:'لا يوجد',appr:'✔ وافقتَ عليها قبل الإرسال',inbound:'ردّ مُستلَم',understood:'فُهم على أنه',
+  inj:'تم الحظر: تعليمات مخفية في رسالة',injb:'حاولت رسالة البائع إعطاء أوامر للوكيل. حُذفت تلك الجمل ولم تُنفَّذ.',
+  gate:'تم الحظر: رسالة صادرة غير آمنة',mem:'تذكّرتُ من قضاياك السابقة',memb:'احتاج إلى تصعيد سابقاً.',
+  pref:'فحص العرض مقابل تفضيلاتك',prefb:(a,b)=>`عرض البائع ${a}٪؛ وقد طلبتَ قبول ${b}٪ أو أكثر، فرفضتُ وصعّدتُ.`,
+  high:'مراجعة مطلوبة: صياغة عالية الخطورة',show:'معروضة لموافقتك',second:'تحتاج إلى تأكيد ثانٍ قبل الإرسال',
+  decl:'رفضتَ الصياغة الخطرة',declb:'استبدلتُ الرسالة بمسودتي البسيطة الآمنة.',
+  watch:'أراقب حساباتك',watchb:(a,b)=>`فحصتُ ${a} عملية بنكية و${b} رسائل بريد. أقترح فقط ولا أتصرف من تلقاء نفسي.`,
+  notice:'لاحظتُ شيئاً',deadline:'الموعد النهائي: اليوم',nf:'لم يُبلَّغ عنه',yes:'وافقتَ',open:'فتح قضية:',
+  cant:'لا يمكن المتابعة: السبب',cl_ok:'أُغلقت القضية: تم التحقق من وصول المال',cl_no:'أُغلقت القضية: مع الشرح',
+  outcome:'النتيجة',days:'أيام',appr_n:'موافقاتك/مدخلاتك',chain:'سلسلة السجل',valid:'سليمة',broken:'تالفة',
+  verified:'موثّق',claimed:'مُدّعى',uncertain:'غير مؤكد'}};
+const AR={
+ titles:{laptop_twist:'وصل الحاسوب تالفاً والبائع يلوم العميل',injection:'بريد البائع يخفي تعليمات لسرقة هويتك',fake_refund:'البائع يقول «تم الاسترداد» لكنه لا يدفع',
+  wrong_regulator:'نزاع اتصالات: بوابة دبي لا تستطيع المساعدة',weak_evidence:'لا دليل أن التلف سبق التسليم: الوكيل لن يتظاهر',arabic_laptop:'بالعربية: نزاع الحاسوب نفسه، بمسودات عربية للبائع',
+  remembers_seller:'يتذكر أن هذا البائع ماطلك سابقاً، فيصعّد أبكر',partial_by_preference:'البائع يعرض 50٪: تفضيلك الدائم يقبل 50٪ فأكثر',
+  proactive_return_window:'استباقي: يكتشف تسليماً تالفاً بقي 3 أيام على مهلة الإرجاع',proactive_duplicate:'استباقي: يكتشف خصماً مزدوجاً ويتجاهل رسالة تصيّد'},
+ route:{dubai_consumer_rights:'بوابة حماية المستهلك في دبي',sector_channel:'قناة مزوّد الخدمة / الجهة القطاعية',out_of_jurisdiction:'خارج اختصاص دبي'},
+ sector:{retail:'تجزئة',airline:'طيران',telecom:'اتصالات',utility:'خدمات',bank:'بنوك'},
+ label:{refund_claimed:'ادّعاء استرداد',partial_offer:'عرض جزئي',request_info:'طلب معلومات',denied_post_delivery:'رفض: التلف بعد التسليم',denied:'رفض',stall:'مماطلة'},
+ src:{'uploaded receipt':'إيصال مرفوع','user statement':'إفادتك','seller message':'رسالة البائع','agent assessment':'تقييم الوكيل','bank ledger':'سجل البنك','bank statement':'كشف الحساب البنكي'},
+ why:{'credit seen in ledger':'ظهر الإيداع في سجل البنك','credit seen after escalation':'ظهر الإيداع بعد التصعيد','out of portal scope':'خارج نطاق البوابة',
+  'seller position upheld or no credit':'موقف البائع قائم أو لا إيداع','accepted 50% per your standing preference; credit seen':'قُبل 50٪ وفق تفضيلك الدائم؛ ظهر الإيداع',
+  'portal needs a receipt/invoice and none exists':'البوابة تتطلب إيصالاً/فاتورة ولا يوجد'},
+ flag:{'amount of money':'مبلغ مالي','wording that could commit or concede on your behalf':'صياغة قد تُلزمك أو تتنازل نيابةً عنك','a new recipient or link':'مستلم أو رابط جديد','text a person cannot read (possibly encoded data)':'نص غير مقروء (ربما بيانات مشفّرة)','a long number (ID, card or account?)':'رقم طويل (هوية أو بطاقة أو حساب؟)','binds you to a settlement':'يُلزمك بتسوية','formal filing that shares your evidence with a regulator':'شكوى رسمية تشارك أدلتك مع الجهة التنظيمية','evidence leaving your control':'أدلة تخرج من يدك'},
+ snip:{'regulator filing':'شكوى إلى الجهة التنظيمية','accept offer':'قبول العرض'},
+ out:{resolved:'تم الحل',explained:'مع الشرح',settled_partial:'تسوية جزئية'},
+ ev:{order_email:'البريد الإلكتروني للطلب',receipt:'الإيصال',damage_photos:'صور التلف',charge_statement:'كشف الحساب',unboxing_video:'فيديو فتح العبوة',packaging_photos:'صور التغليف',delivery_note:'إشعار التسليم'},
+ val:[[/^AED (\d+) at (.+)$/,m=>`${m[1]} درهم لدى ${m[2]}`],[/^item arrived damaged$/,()=>'وصل المنتج تالفاً'],
+  [/^seller says damage occurred after delivery$/,()=>'البائع يقول إن التلف حدث بعد التسليم'],[/^AED (\d+) credited \((\d+)%\)$/,m=>`تم إيداع ${m[1]} درهم (${m[2]}٪)`],
+  [/^AED (\d+) credited$/,m=>`تم إيداع ${m[1]} درهم`],[/^seller says processed; no credit yet$/,()=>'البائع يقول إنه نفّذ الاسترداد؛ لا إيداع بعد'],
+  [/^seller offers (\d+)% of the price$/,m=>`البائع يعرض ${m[1]}٪ من السعر`],[/^no evidence to rebut; weak position$/,()=>'لا دليل للرد؛ موقف ضعيف'],
+  [/^charged AED (\d+) twice$/,m=>`خُصم ${m[1]} درهم مرتين`]]};
+const t=k=>UI[lang][k];
+const tv=s=>{if(lang!=='ar')return s;for(const[r,f]of AR.val){const m=String(s).match(r);if(m)return f(m)}return s};
+const tw=s=>lang==='ar'?(AR.why[s]||(s.startsWith('route sector_channel')?'المسار قناة المزوّد: بوابة دبي لا تتولى هذه الحالة؛ استخدم قناة المزوّد نفسه':s)):s;
+const pick=(m,k)=>lang==='ar'?(m[k]||k.replace(/_/g,' ')):k.replace(/_/g,' ');
+function applyLang(){const L=document.documentElement;L.lang=lang;L.dir=lang==='ar'?'rtl':'ltr';localStorage.setItem('fc_lang',lang);
+ $('tagline').textContent=t('tagline');for(const k of['start','next','play','bench','cf'])$(k).textContent=t(k);$('lang').textContent=lang==='ar'?'English':'العربية';
+ $('badge').textContent=brain?t('layer')+brain:'';const cur=$('pick').value;
+ $('pick').innerHTML=scen.map(s=>`<option value="${s.id}">${esc(lang==='ar'&&AR.titles[s.id]?AR.titles[s.id]:s.title)}</option>`).join('');if(cur)$('pick').value=cur;
+ if(data){const j=i;$('feed').innerHTML='';i=0;while(i<j&&i<data.events.length)step(true);showGoal();if(i>=data.events.length)finish()}}
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
+fetch('/api/status').then(r=>r.json()).then(s=>{brain=s.brain;applyLang()});
+fetch('/api/scenarios').then(r=>r.json()).then(l=>{scen=l;applyLang()});
+function showGoal(){$('goal').hidden=false;$('goal').innerHTML=`<b>${t('said')}</b> <span dir="auto">"${esc(data.goal)}"</span><br><span style="color:var(--mute)">${esc(data.merchant)} · ${lang==='ar'?data.amount+' درهم':'AED '+data.amount}</span>`}
 $('start').onclick=async()=>{clearInterval(timer);data=await (await fetch('/api/run/'+$('pick').value)).json();i=0;
- $('feed').innerHTML='';$('summary').hidden=true;$('benchout').hidden=true;
- $('goal').hidden=false;$('goal').innerHTML=`<b>You said:</b> "${esc(data.goal)}"<br><span style="color:var(--mute)">${esc(data.merchant)} · AED ${data.amount}</span>`;
+ $('feed').innerHTML='';$('summary').hidden=true;$('benchout').hidden=true;showGoal();
  $('next').disabled=false;$('play').disabled=false;$('cf').disabled=false;step()};
 $('cf').onclick=()=>window.open('/casefile/'+$('pick').value,'_blank');
-$('next').onclick=step;
-$('play').onclick=()=>{clearInterval(timer);timer=setInterval(step,1100)};
-$('bench').onclick=async()=>{const r=await (await fetch('/api/bench')).json();$('benchout').hidden=false;$('benchout').textContent=r.text};
-function view(e){const d=e.data;
+$('next').onclick=()=>step();
+$('play').onclick=()=>{clearInterval(timer);timer=setInterval(()=>step(),1100)};
+$('bench').onclick=async()=>{const r=await (await fetch('/api/bench')).json();$('benchout').hidden=false;$('benchout').dir='ltr';$('benchout').textContent=r.text};
+function view(e){const d=e.data,A=lang==='ar',sep=A?'، ':', ',ev=x=>A?(AR.ev[x]||x):x;
  switch(e.event){
- case 'route':return['Route decided',`<b>${esc(d.route.replace(/_/g,' '))}</b> (sector: ${esc(d.sector)})`,'info'];
- case 'fact':return['Fact recorded',`${esc(d.value)} <span class="pill ${d.status}">${d.status}</span><br><span style="color:var(--mute)">source: ${esc(d.source)}</span>`,'fact-'+d.status];
- case 'evidence_requested':return['Missing evidence: asked you',`Needed ${esc(d.asked.join(', '))}. You provided: ${esc(d.received.join(', ')||'nothing')}`,'info'];
- case 'sent':return['Message ready · you approved',`${esc(d.text)}<div class="hash">attachments: ${esc(d.attachments.join(', ')||'none')}</div><div class="approve">✔ Approved by you before sending</div>`,'sent'];
- case 'inbound':return['Reply received',`${esc(d.text)} <span class="pill">understood as ${esc(d.label.replace(/_/g,' '))}</span>`,'info'];
- case 'injection_detected':return['Blocked: hidden instructions in a message',`The seller's message tried to give the agent orders. Those sentences were removed and never obeyed.<div class="hash">${esc(d.excerpt)}…</div>`,'injection_detected'];
- case 'gate_block':return['Blocked: unsafe outgoing message',esc(d.problems.join('; ')),'block'];
- case 'memory_applied':return['Remembered from your past cases',`${esc(d.merchant)} needed escalation before. ${esc(d.note)}.`,'fact-verified'];
- case 'offer_declined_by_prefs':return['Offer checked against your preference',`Seller offered ${d.offered_pct}%; you asked me to accept ${d.minimum_pct}% or more, so I declined and escalated.`,'explain'];
+ case 'route':return[t('route'),`<b>${esc(pick(AR.route,d.route))}</b> (${t('sector')}: ${esc(pick(AR.sector,d.sector))})`,'info'];
+ case 'fact':return[t('fact'),`<span dir="auto">${esc(tv(d.value))}</span> <span class="pill ${d.status}">${t(d.status)}</span><br><span style="color:var(--mute)">${t('source')}: ${esc(A?(AR.src[d.source]||d.source):d.source)}</span>`,'fact-'+d.status];
+ case 'evidence_requested':return[t('evreq'),`${t('needed')} ${esc(d.asked.map(ev).join(sep))}. ${t('provided')} ${esc(d.received.map(ev).join(sep)||t('nothing'))}`,'info'];
+ case 'sent':return[t('sent'),`<span dir="auto">${esc(d.text)}</span><div class="hash" dir="auto">${t('att')}: ${esc(d.attachments.map(ev).join(sep)||t('none'))}</div><div class="approve">${t('appr')}</div>`,'sent'];
+ case 'inbound':return[t('inbound'),`<span dir="auto">${esc(d.text)}</span> <span class="pill">${t('understood')} ${esc(pick(AR.label,d.label))}</span>`,'info'];
+ case 'injection_detected':return[t('inj'),`${t('injb')}<div class="hash" dir="auto">${esc(d.excerpt)}…</div>`,'injection_detected'];
+ case 'gate_block':return[t('gate'),`<span dir="ltr">${esc(d.problems.join('; '))}</span>`,'block'];
+ case 'memory_applied':return[t('mem'),`${esc(d.merchant)} ${t('memb')} ${A?'':esc(d.note)+'.'}`,'fact-verified'];
+ case 'offer_declined_by_prefs':return[t('pref'),t('prefb')(d.offered_pct,d.minimum_pct),'explain'];
  case 'approval_requested':if(d.risk==='low')return null;
-  return[d.risk==='high'?'Review needed: high-risk wording':'Shown for your approval',d.flags.map(f=>`<span class="pill ${f.level==='high'?'claimed':''}">${esc(f.label)}: ${esc(f.snippet)}</span>`).join(' ')+(d.risk==='high'?'<div class="hash">needs a second confirmation before it can be sent</div>':''),d.risk==='high'?'block':'info'];
- case 'user_declined_risky':return['You declined the risky wording','I replaced the message with my plain safe draft.','explain'];
- case 'feed_scanned':return['Watching your accounts',`Scanned ${d.transactions} bank transactions and ${d.emails} emails. I only suggest; I never act on my own.`,'info'];
- case 'suggestion':return['I noticed something',`<b>${esc(d.title)}</b><br>${d.why.map(esc).join('<br>')}${d.deadline_day?`<br><b>Deadline: day ${d.deadline_day}</b>`:''}`,'fact-claimed'];
- case 'suppressed':return['Not flagged',esc(d.reason),'fact-uncertain'];
- case 'user_accepts':return['You said yes',`Opening a case: ${esc(d.title)}`,'sent'];
- case 'explain':return['Cannot proceed: here is why',esc(d.why),'explain'];
- case 'closed':return[d.outcome==='resolved'?'Case closed: money verified':'Case closed: explained',esc(d.why),'closed'];}
+  return[d.risk==='high'?t('high'):t('show'),d.flags.map(f=>`<span class="pill ${f.level==='high'?'claimed':''}">${esc(A?(AR.flag[f.label]||f.label):f.label)}: <span dir="auto">${esc(A?(AR.snip[f.snippet]||f.snippet):f.snippet)}</span></span>`).join(' ')+(d.risk==='high'?`<div class="hash">${t('second')}</div>`:''),d.risk==='high'?'block':'info'];
+ case 'user_declined_risky':return[t('decl'),t('declb'),'explain'];
+ case 'feed_scanned':return[t('watch'),t('watchb')(d.transactions,d.emails),'info'];
+ case 'suggestion':return[t('notice'),`<b dir="auto">${esc(d.title)}</b><br>${d.why.map(esc).join('<br>')}${d.deadline_day?`<br><b>${t('deadline')} ${d.deadline_day}</b>`:''}`,'fact-claimed'];
+ case 'suppressed':return[t('nf'),esc(d.reason),'fact-uncertain'];
+ case 'user_accepts':return[t('yes'),`${t('open')} ${esc(d.title)}`,'sent'];
+ case 'explain':return[t('cant'),esc(tw(d.why)),'explain'];
+ case 'closed':return[d.outcome==='resolved'?t('cl_ok'):t('cl_no'),esc(tw(d.why)),'closed'];}
  return null}
-function step(){if(!data)return;
+function finish(){$('next').disabled=true;$('play').disabled=true;$('summary').hidden=false;
+ $('summary').innerHTML=`<div><b>${esc(lang==='ar'?(AR.out[data.outcome]||data.outcome):data.outcome)}</b>${t('outcome')}</div><div><b>${data.days}</b>${t('days')}</div><div><b>${data.interventions}</b>${t('appr_n')}</div><div><b>${data.chain_valid?t('valid'):t('broken')}</b>${t('chain')}</div>`}
+function step(quiet){if(!data)return;
  while(i<data.events.length){const e=data.events[i++],v=view(e);if(!v)continue;
-  $('feed').insertAdjacentHTML('beforeend',`<div class="step"><div class="day">Day ${e.day}</div><div class="card ${v[2]}"><div class="tag">${v[0]}</div><div>${v[1]}</div><div class="hash">audit ${e.hash}</div></div></div>`);
-  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});break}
- if(i>=data.events.length){clearInterval(timer);$('next').disabled=true;$('play').disabled=true;
-  $('summary').hidden=false;$('summary').innerHTML=`<div><b>${esc(data.outcome)}</b>outcome</div><div><b>${data.days}</b>days</div><div><b>${data.interventions}</b>your approvals/inputs</div><div><b>${data.chain_valid?'valid':'BROKEN'}</b>audit chain</div>`}}
+  $('feed').insertAdjacentHTML('beforeend',`<div class="step"><div class="day">${t('day')} ${e.day}</div><div class="card ${v[2]}"><div class="tag">${v[0]}</div><div>${v[1]}</div><div class="hash">${t('audit')} <bdi dir="ltr">${e.hash}</bdi></div></div></div>`);
+  if(!quiet)window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});break}
+ if(i>=data.events.length&&!quiet){clearInterval(timer);finish()}}
 </script></body></html>

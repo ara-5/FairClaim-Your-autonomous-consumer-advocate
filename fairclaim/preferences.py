@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 TONES = ("formal", "firm", "friendly")
+LANGS = ("en", "ar")
 
 
 @dataclass
@@ -13,10 +14,13 @@ class UserPrefs:
     tone: str = "formal"            # how drafts sound
     min_partial_pct: int = 100      # smallest partial refund the user would accept (100 = never accept partial)
     escalate_after: int = 2         # unanswered follow-ups tolerated before escalating
+    lang: str = "en"                # language of drafted messages: en | ar
 
     def __post_init__(self) -> None:
         if self.tone not in TONES:
             raise ValueError(f"tone must be one of {TONES}")
+        if self.lang not in LANGS:
+            raise ValueError(f"lang must be one of {LANGS}")
         if not 1 <= self.min_partial_pct <= 100 or self.escalate_after < 1:
             raise ValueError("min_partial_pct must be 1-100 and escalate_after >= 1")
 

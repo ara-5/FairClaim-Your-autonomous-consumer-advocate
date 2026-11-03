@@ -2,6 +2,7 @@
 Set FAIRCLAIM_REPLAY=1 to serve saved recordings (no model, no network): run `python -m fairclaim record` first."""
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 from pathlib import Path
@@ -32,7 +33,12 @@ def _extra_demos() -> dict:
     liar = build("ORD-55001", WORLDS[0], "liar", True, True, False, False, frozenset(), 1299.0)
     memory = Memory()
     memory.record(liar.case.merchant, "resolved", True, 16)
+    laptop = named_demos()["laptop_twist"][1]
+    arabic = dataclasses.replace(laptop, case=dataclasses.replace(
+        laptop.case, goal="وصل الحاسوب المحمول بشاشة مكسورة والبائع يقول إنني أنا من كسرها. أريد استرداد مبلغي."))
     return {
+        "arabic_laptop": ("Arabic: the same laptop dispute, drafted in Arabic for the seller", arabic,
+                          {"prefs": UserPrefs(lang="ar")}),
         "remembers_seller": ("It remembers this seller stalled you before, so it escalates sooner", liar, {"memory": memory}),
         "partial_by_preference": ("Seller offers 50%: your standing preference says accept 50% or more",
                                   build("ORD-55002", WORLDS[0], "partial", True, True, False, False, frozenset(), 1000.0),

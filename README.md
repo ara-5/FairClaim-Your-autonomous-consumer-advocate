@@ -25,6 +25,13 @@ its products, so use synthetic data only on a free key.
 ## Pitch deck
 `deck/FairClaim_pitch.pptx` (12 slides, speaker notes carry the open TODOs). Rebuild: `cd deck && npm install && node build_deck.js` (needs the pptx skill's `apply_theme.js`; set NODE_PATH to `deck/node_modules`). Content source: PITCH.md.
 
+## Arabic and English
+The UI has an English/العربية toggle (full right-to-left layout). The `arabic_laptop` scenario runs the laptop dispute with
+`UserPrefs(lang="ar")`, so every message the agent drafts to the seller is in Arabic; the same gate, risk screen and ledger
+check apply, and the sanitiser and gate also catch Arabic injections and waiver wording. Limits: the Arabic drafts are
+templates written by the project author, not reviewed by a native legal translator, and the simulated seller still replies in
+English in that scenario. Have a native speaker review the wording before any real use.
+
 ## Layout
 - `models.py`   Case (what the agent knows) vs Scenario (hidden world + ground truth)
 - `rules.py`    hand-written routing rules; verify against the official Dubai Consumer Rights site

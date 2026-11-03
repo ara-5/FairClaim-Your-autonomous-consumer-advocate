@@ -30,6 +30,8 @@ class RuleBrain:
         att = ", ".join(sorted(attachments)) or "none"
         amt = f"AED {case.amount:.0f}"
         tone = ctx.get("tone", "formal")
+        if ctx.get("lang") == "ar":
+            return self._draft_ar(kind, case, att, amt, tone, ctx)
         dup = case.issue == "duplicate_charge"
         problem = "was charged twice" if dup else "arrived damaged"
         ask = f"a refund of the duplicate charge of {amt}" if dup else f"a full refund of {amt}"
@@ -57,6 +59,36 @@ class RuleBrain:
         return (f"Complaint against {case.merchant}, order {case.id}, amount {amt}. Summary: the item is reported "
                 f"damaged on arrival and the seller has not refunded it. Chronology: {ctx.get('chronology', 'n/a')}. "
                 f"Attached: {att}.")
+
+
+    @staticmethod
+    def _draft_ar(kind: str, case: Case, att: str, amt: str, tone: str, ctx: dict) -> str:
+        """Arabic drafts. Same facts and same attachment list as the English ones, so the gate checks them identically."""
+        dup = case.issue == "duplicate_charge"
+        amt = amt.replace("AED ", "") + " درهم"
+        problem = "تم خصم مبلغه مرتين" if dup else "وصل تالفاً"
+        ask = f"استرداد المبلغ المخصوم مرتين وقدره {amt}" if dup else f"استرداد كامل المبلغ وقدره {amt}"
+        names = {"order_email": "البريد الإلكتروني للطلب", "receipt": "الإيصال", "damage_photos": "صور التلف", "charge_statement": "كشف الحساب",
+                 "unboxing_video": "فيديو فتح العبوة", "packaging_photos": "صور التغليف", "delivery_note": "إشعار التسليم"}
+        att = "، ".join(names.get(a, a) for a in att.split(", ")) if att != "none" else "لا يوجد"
+        lead, close = {"formal": (f"السادة {case.merchant}،", "يرجى الرد خلال 5 أيام عمل."),
+                       "firm": (f"إلى {case.merchant}:", "أتوقع رداً كتابياً خلال 5 أيام عمل."),
+                       "friendly": ("مرحباً،", "شكراً لكم على المساعدة.")}[tone]
+        if kind == "accept_offer":
+            pct = ctx.get("pct", 0)
+            return (f"بخصوص الطلب {case.id}: أقبل عرضكم بنسبة {pct}٪ ({case.amount * pct / 100:.0f} درهم) "
+                    "كتسوية لهذا الطلب، على أن تُحوَّل إلى وسيلة الدفع الأصلية. يرجى تأكيد رقم العملية.")
+        if kind == "complaint":
+            return f"{lead} اشتريت منتجاً (الطلب {case.id}) بمبلغ {amt} {problem}. أطلب {ask}. المرفقات: {att}. {close}"
+        if kind == "evidence":
+            return (f"بخصوص الطلب {case.id}: دعماً لطلب الاسترداد البالغ {amt}، وردّاً على موقفكم، "
+                    f"أرفق ما يلي: {att}.")
+        if kind == "followup":
+            return (f"بخصوص الطلب {case.id}: لم يصلني استرداد مبلغ {amt} بعد. "
+                    "يرجى تزويدي برقم العملية والتاريخ المتوقع.")
+        return (f"شكوى ضد {case.merchant}، الطلب {case.id}، المبلغ {amt}. الملخص: "
+                f"{'خُصم المبلغ مرتين' if dup else 'أُبلغ عن تلف المنتج عند الاستلام'} ولم يستردّ البائع المبلغ. "
+                f"التسلسل الزمني: {ctx.get('chronology', 'غير متاح')}. المرفقات: {att}.")
 
 
 class ClaudeBrain(RuleBrain):

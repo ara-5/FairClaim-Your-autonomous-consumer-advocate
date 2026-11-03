@@ -304,3 +304,15 @@ def test_arabic_rules_do_not_change_english_classification():
     assert brain.classify("the damage occurred after delivery") == "denied_post_delivery"
     assert brain.classify("سجلاتنا تُظهر أن المنتج سُلّم سليماً وأن الضرر حدث بعد التسليم") == "denied_post_delivery"
     assert brain.classify("نأسف، لا نقبل الاسترجاع") == "denied"
+
+
+def test_receipt_reader_is_never_confidently_wrong_when_ocr_drops_leading_digits():
+    from fairclaim.receipt import parse
+    # real OCR output from the ocr-eval run that fooled the first version: "1 ,538.29" read as 538.29, and the damaged
+    # figures still added up (538.29 + 76.91 = 615.20), so the total 615.20 was reported as verified
+    text = "AL NOOR ELECTRONICS\nReceipt INV-14783\nCoffee Machine\nVAT 5%\nTOTAL AED\n1 ,538.29\n76.91\n1,615.20\nVAT 50/0\n1 ,615.20"
+    r = parse(text)
+    assert r["amount"] == 1615.2, r
+    # and when only damaged figures are available, it must ask rather than claim to have verified them
+    damaged = parse("SHOP X\nCoffee Machine\nVAT 5%\nTOTAL AED\n1 ?538.29\n76.91\n1 ?615.20")
+    assert damaged["confidence"] != "high" or damaged["amount"] == 1615.2

@@ -78,7 +78,7 @@ CONDITIONS = {
 }
 
 
-def run(n: int = 6, seed: int = 11) -> str:
+def run(n: int = 6, seed: int = 11, only: str | None = None) -> str:
     if not ocr_available():
         return "OCR is not available on this machine (Windows only)."
     rng = random.Random(seed)
@@ -90,9 +90,14 @@ def run(n: int = 6, seed: int = 11) -> str:
             base, truth = make_receipt(rng)
             path = tmp / f"{name.replace(' ', '_')}_{i}.png"
             degrade(base, rng).save(path)
+            if only and name != only:      # keep the random stream identical so a failing case can be replayed
+                continue
             r = read_receipt(str(path))
             amount = r.get("amount")
             ok = amount is not None and abs(amount - truth["total"]) < 0.01
+            if only and not ok:
+                print(f"  [{name} #{i}] truth {truth['total']} read {amount} ({r['confidence']}, {r.get('amount_basis')}) "
+                      f"sub={r.get('subtotal')} vat={r.get('vat')}\n{r['text']}\n", flush=True)
             if amount is None:
                 c["unread"] += 1
             else:

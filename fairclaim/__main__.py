@@ -53,7 +53,8 @@ if __name__ == "__main__":
         print(report(n, seed=seed, unseen='--unseen' in sys.argv, brain=brain))
     elif cmd == "ocr-eval":
         from .ocr_eval import run as oe
-        print(oe(int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 6))
+        only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+        print(oe(int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 6, only=only))
     elif cmd == "stagecheck":
         from .stagecheck import run as stage
         sys.exit(stage())

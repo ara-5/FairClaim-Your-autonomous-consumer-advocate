@@ -15,7 +15,8 @@ from pathlib import Path
 from .security import sanitize
 
 _PS1 = Path(__file__).with_name("ocr_win.ps1")
-_AMOUNT = re.compile(r"(?<![\w.])[0-9oOøØlIe]{1,3}(?:(?:,\s?|\s)[0-9oOøØlIe]{3})*[.,][0-9oOøØlIe]{2}(?![\w])")
+_AMOUNT = re.compile(r"(?<![\w.])[0-9oOøØlIe]{1,3}(?:(?:\s?,\s?|\s)[0-9oOøØlIe]{3})*[.,][0-9oOøØlIe]{2}(?![\w])")
+_TRUNCATED = re.compile(r"\d[^\w\n%]{0,2}\Z")   # digit + up to 2 stray characters (not a % sign) right before a figure   # a digit right before a matched figure means the figure may have lost its leading digits
 _DATE = re.compile(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b|\b(\d{4})-(\d{2})-(\d{2})\b")
 _NUMBER = re.compile(r"(?:inv(?:oice)?|receipt|order|ref)\w*\s*(?:no\.?|number|#)?\s*[:#-]?\s*#?\s*([A-Z0-9][A-Z0-9-]{3,})", re.I)
 _SKIP_NAME = re.compile(r"receipt|invoice|tax|date|total|thank|vat|trn|tel|phone|www|http", re.I)
@@ -60,13 +61,19 @@ def _fix_number(tok: str) -> float | None:
         return None
 
 
-def _amounts(text: str) -> list[float]:
-    out = []
+def _amounts_checked(text: str) -> tuple[list[float], bool]:
+    """Money figures in the text, and whether any of them looks truncated (digits right before it that did not match)."""
+    out, suspect = [], False
     for m in _AMOUNT.finditer(text):
         v = _fix_number(m.group())
         if v is not None:
             out.append(v)
-    return out
+            suspect = suspect or bool(_TRUNCATED.search(text[max(0, m.start() - 3):m.start()]))
+    return out, suspect
+
+
+def _amounts(text: str) -> list[float]:
+    return _amounts_checked(text)[0]
 
 
 def parse(text: str) -> dict:
@@ -78,7 +85,7 @@ def parse(text: str) -> dict:
         if cleaned.strip():
             kept.append(cleaned.strip())
     clean, lines = "\n".join(kept), kept
-    nums = _amounts(clean)
+    nums, suspect = _amounts_checked(clean)
 
     amount = basis = None
     vat = sub = None
@@ -87,7 +94,8 @@ def parse(text: str) -> dict:
             if i == j:
                 continue
             for c in nums:
-                if c > max(a, b) and abs(a + b - c) < 0.02 and b / max(a, 1e-9) <= 0.30:
+                # several consistent triples can exist when OCR drops leading digits; the largest total is the safer reading
+                if c > max(a, b) and abs(a + b - c) < 0.02 and b / max(a, 1e-9) <= 0.30 and (amount is None or c > amount):
                     sub, vat, amount, basis = a, b, c, "arithmetic"
     if amount is None:
         for ln in lines:                              # figure on the same line as the word TOTAL
@@ -106,7 +114,8 @@ def parse(text: str) -> dict:
     merchant = next((ln for ln in lines if sum(ch.isalpha() for ch in ln) >= 4 and not _SKIP_NAME.search(ln)
                      and not any(ch.isdigit() for ch in ln[:6])), None)
 
-    confidence = "high" if basis == "arithmetic" else "check" if amount is not None else "low"
+    # a figure that may have lost leading digits can still add up (538.29 + 76.91 = 615.20), so it is never "high"
+    confidence = "high" if basis == "arithmetic" and not suspect else "check" if amount is not None else "low"
     return {"merchant": merchant, "amount": amount, "amount_basis": basis, "subtotal": sub, "vat": vat, "date": date,
             "receipt_no": n.group(1) if n else None, "confidence": confidence,
             "injection_sentences_removed": dropped, "text": clean}

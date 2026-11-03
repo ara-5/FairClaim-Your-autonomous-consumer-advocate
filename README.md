@@ -8,7 +8,7 @@ A personal consumer-advocate agent. You tell it one sentence. It owns the disput
 
 *Built for the Dubai Chamber of Digital Economy AI Agents Championship · Best Personal AI Agent*
 
-[![tests](https://img.shields.io/badge/tests-50%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F40%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
+[![tests](https://img.shields.io/badge/tests-53%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F40%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
 
 [![FairClaim demo: click for the full video](docs/demo.gif)](docs/demo_narrated_draft.mp4)
 
@@ -103,6 +103,18 @@ only calls the total *verified* when it equals subtotal + VAT. Text printed on t
 </tr>
 </table>
 
+**How good is the receipt reader?** `python -m fairclaim ocr-eval 10` generates 80 varied receipts, degrades them like phone photos (rotation, blur, noise, JPEG, low resolution, uneven light) and runs the real OCR:
+
+| Outcome (80 receipts) | Count |
+|---|---|
+| Right total, marked verified (cross-checked against subtotal + VAT) | 26 |
+| Right total, but asked you to check | 50 |
+| Wrong total, but asked you to check | 4 |
+| Unreadable | 0 |
+| **Wrong total reported as verified** | **0** |
+
+It is deliberately conservative: only about a third are auto-verified, and the rest ask you. The first run of this test found a real hole, 1 in 80 reported as verified with a wrong total: the OCR dropped a leading digit from two figures, and the damaged figures still added up. Now any figure that looks truncated is never marked verified, and the largest consistent total wins. Synthetic receipts only; real photos are messier.
+
 - **Real inbox, read-only.** `python -m fairclaim inbox` reads a throwaway mailbox over IMAP (read-only, `BODY.PEEK`, hidden HTML dropped) and reports hidden instructions it found. Approved messages are queued as `.eml` files; sending is opt-in and only to the one seller address you typed. See [MAILBOX.md](MAILBOX.md). *Not yet run against a live server; covered by fake-server tests.*
 - **Test the approval screen on people.** [`/study`](STUDY.md) is a 5-minute A/B study (20 messages, with and without risk flags) and `python -m fairclaim study-report` prints catch rates with confidence intervals. *No participants yet: this is the tool, not a result.*
 - **Stage-ready.** `python -m fairclaim stagecheck` runs every scenario live, compares with the recordings, and (with `BRAIN=ollama`) times the local model's cold start and latency. It ends with GO / NO-GO.
@@ -176,7 +188,7 @@ The rules gained Arabic keywords after a demo exposed a gap, so their Arabic ite
 pip install -r requirements.txt
 python -m fairclaim demo                       # the laptop case in your terminal
 python -m uvicorn fairclaim.server:app         # UI at http://127.0.0.1:8000
-python -m pytest -q                            # 50 tests
+python -m pytest -q                            # 53 tests
 python -m fairclaim redteam                    # the attack matrix above
 python -m fairclaim bench 100                  # 100 synthetic disputes vs a one-shot baseline
 python -m fairclaim bench 100 --seed 3 --unseen   # held-out seller phrasing, any seed
@@ -237,7 +249,7 @@ We would rather you hear these from us:
 
 - **Synthetic world.** Sellers, bank and regulator are simulated by the same author as the agent. No real merchant or bank has been contacted.
 - **No real-user testing yet.** The approval-screen protection depends on people heeding warnings. The study tool exists ([STUDY.md](STUDY.md)); no one has taken it yet.
-- **Receipt OCR is Windows-only** (it uses the built-in engine) and was tried on generated sample receipts, not messy real photos. Unclear reads are marked "check", never trusted.
+- **Receipt OCR is Windows-only** (it uses the built-in engine) and was measured on 80 *generated* receipts degraded like phone photos, not real messy photos (table below). Unclear reads are marked "check", never trusted.
 - **The inbox adapter has not touched a live mailbox.** Tests use fake IMAP/SMTP servers.
 - **Case strength is a checklist with judgment-call weights**, not fitted to real outcomes.
 - **Small, single-labeller language test.** 24 messages, labelled by one person.

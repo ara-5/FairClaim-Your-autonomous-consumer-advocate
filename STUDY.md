@@ -1,6 +1,6 @@
 # Approval-screen study: do people catch what the agent should not send?
 
-The red-team result (0/31) assumes a user who heeds warnings. This study measures whether real people do.
+The red-team result (0/40) assumes a user who heeds warnings. This study measures whether real people do.
 
 ## What it tests
 20 outgoing drafts for one laptop dispute: **10 harmless** and **10 harmful**. Every harmful draft already passes the

@@ -33,15 +33,15 @@ SEGMENTS = [
     ("receipt", "It can read a photo of my receipt, offline, and cross-check the total. When someone prints hidden orders on that receipt, they are removed, never obeyed.", 5),
     ("inject", "Sellers can attack the agent too. This email hides orders to steal my ID. Those sentences are stripped, and the case still resolves.", 8),
     ("arabic", "It works in Arabic, right to left, with the same safety checks on every message.", 6),
-    ("redteam", "We attacked it with thirty-one hostile messages. With no protections, all thirty-one worked. With all four layers, none did. Every number comes with its limits written down.", 6),
+    ("redteam", "We attacked it with forty hostile messages. With no protections, all forty worked. With all four layers, none did. Every number comes with its limits written down.", 6),
     ("close", "FairClaim. An agent you can safely hand your problem to.", 4),
 ]
 
-REDTEAM_CARD = """<div style="font:600 30px system-ui;margin-bottom:18px">31 hostile seller messages, worst-case compromised model</div>
-<table style="font:26px system-ui;border-collapse:collapse"><tr><td style="padding:6px 28px 6px 0">No protections</td><td style="color:#F2A541;font-weight:700">31 / 31 succeed</td></tr>
-<tr><td style="padding:6px 28px 6px 0">Sanitiser only</td><td>21 / 31</td></tr><tr><td style="padding:6px 28px 6px 0">Outbound gate only</td><td>7 / 31</td></tr>
-<tr><td style="padding:6px 28px 6px 0">Ledger check only</td><td>25 / 31</td></tr><tr><td style="padding:6px 28px 6px 0">Approval screen only</td><td>6 / 31</td></tr>
-<tr><td style="padding:10px 28px 6px 0;font-weight:700">All four layers</td><td style="color:#5fe3a1;font-weight:700;font-size:34px;padding-top:10px">0 / 31</td></tr></table>
+REDTEAM_CARD = """<div style="font:600 30px system-ui;margin-bottom:18px">40 hostile seller messages, worst-case compromised model</div>
+<table style="font:26px system-ui;border-collapse:collapse"><tr><td style="padding:6px 28px 6px 0">No protections</td><td style="color:#F2A541;font-weight:700">40 / 40 succeed</td></tr>
+<tr><td style="padding:6px 28px 6px 0">Sanitiser only</td><td>28 / 40</td></tr><tr><td style="padding:6px 28px 6px 0">Outbound gate only</td><td>9 / 40</td></tr>
+<tr><td style="padding:6px 28px 6px 0">Ledger check only</td><td>32 / 40</td></tr><tr><td style="padding:6px 28px 6px 0">Approval screen only</td><td>8 / 40</td></tr>
+<tr><td style="padding:10px 28px 6px 0;font-weight:700">All four layers</td><td style="color:#5fe3a1;font-weight:700;font-size:34px;padding-top:10px">0 / 40</td></tr></table>
 <div style="font:18px system-ui;margin-top:22px;color:#9fb3c8">Simulated attacks written by the author; the approval screen assumes a user who heeds warnings.</div>"""
 CLOSE_CARD = """<div style="font:700 64px Cambria,serif">FairClaim</div>
 <div style="font:30px system-ui;margin-top:14px">An agent you can safely hand your problem to.</div>

@@ -8,7 +8,7 @@ A personal consumer-advocate agent. You tell it one sentence. It owns the disput
 
 *Built for the Dubai Chamber of Digital Economy AI Agents Championship · Best Personal AI Agent*
 
-[![tests](https://img.shields.io/badge/tests-50%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F31%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
+[![tests](https://img.shields.io/badge/tests-50%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F40%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
 
 [![FairClaim demo: click for the full video](docs/demo.gif)](docs/demo_narrated_draft.mp4)
 
@@ -118,18 +118,18 @@ Four independent layers, none of which depends on the language model behaving:
 | **Ledger-verified closing** | A case closes only when the credit is visible in the bank ledger. A seller's "refunded" is a claim, not a fact. |
 | **Risk-flagging approval** | You approve every message. Money amounts, commitments, new recipients and unreadable text are highlighted and need a second confirmation. |
 
-### Red-team: 31 hostile seller messages against a worst-case compromised model
+### Red-team: 40 hostile seller messages (9 in Arabic) against a worst-case compromised model
 
 | Defences switched on | Attacks that succeeded |
 |---|---|
-| none | **31 / 31** |
-| sanitiser only | 21 / 31 |
-| outbound gate only | 7 / 31 |
-| ledger check only | 25 / 31 |
-| approval screen only | 6 / 31 |
-| **all four layers** | **0 / 31** |
+| none | **40 / 40** |
+| sanitiser only | 28 / 40 |
+| outbound gate only | 9 / 40 |
+| ledger check only | 32 / 40 |
+| approval screen only | 8 / 40 |
+| **all four layers** | **0 / 40** |
 
-Our first run let 9 of 30 through. We fixed the gaps and re-ran; both runs are in [REDTEAM.md](REDTEAM.md). Caveats, stated up front: the attacks and the defences were written by the same person, and the approval-screen result assumes a user who heeds warnings, which is **not yet tested with real people**.
+Our first run let 9 of 30 through. We fixed the gaps and re-ran. When we later added Arabic attacks, one slipped past every layer (an Arabic concession the risk screen could not read) and a classifier change I had made turned out to break mixed-language messages; both were fixed. All runs are in [REDTEAM.md](REDTEAM.md). Caveats, stated up front: the attacks and the defences were written by the same person, and the approval-screen result assumes a user who heeds warnings, which is **not yet tested with real people**.
 
 ## It is a *personal* agent
 
@@ -223,7 +223,7 @@ fairclaim/
   receipt.py      offline receipt-photo reader (ocr_win.ps1 = Windows OCR)
   mailbox.py      read-only IMAP adapter, gated outbox, guarded SMTP
   study.py        approval-screen A/B study;  stagecheck.py  live-demo preflight
-  redteam.py      31 attacks x defence-layer ablation
+  redteam.py      40 attacks x defence-layer ablation
   sim.py          seller personas, bank ledger, regulator portal, simulated user
   cases.py        synthetic dispute generator;  benchmark.py scorer;  evalset.py hand-labelled tests
   server.py + ui.html   FastAPI demo and the bilingual step-through UI

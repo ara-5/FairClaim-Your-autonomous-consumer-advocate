@@ -43,7 +43,9 @@ class RuleBrain:
     def classify(self, clean_text: str) -> str:
         t = clean_text.lower()
         if _ARABIC.search(t):
-            return self._classify_ar(t)
+            label = self._classify_ar(t)
+            if label != "stall":          # mixed-language text: if the Arabic rules find nothing, the English rules still get a say
+                return label
         if "partial refund" in t or "partial" in t and "offer" in t:
             return "partial_offer"
         if "استرداد" in t and "تم" in t:

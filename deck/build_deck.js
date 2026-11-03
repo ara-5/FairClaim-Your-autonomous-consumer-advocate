@@ -175,9 +175,9 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
       { objectName: `Layer ${i + 1} text`, isTextBox: true, x: 1.2, y, w: 4.2, h: 0.7, color: C.text1, valign: "middle", margin: 0 });
   });
   box(s, "Stat panel", { x: 5.8, y: 1.35, w: 3.7, h: 3.35, fill: { color: C.text1 }, rectRadius: 0.1 });
-  s.addText("31 \u2192 0", { objectName: "Stat", isTextBox: true, x: 5.8, y: 1.6, w: 3.7, h: 1.2, align: "center", valign: "middle", fontSize: 54, bold: true, color: C.accent2, fontFace: THEME.headFontFace, margin: 0 });
+  s.addText("40 \u2192 0", { objectName: "Stat", isTextBox: true, x: 5.8, y: 1.6, w: 3.7, h: 1.2, align: "center", valign: "middle", fontSize: 54, bold: true, color: C.accent2, fontFace: THEME.headFontFace, margin: 0 });
   s.addText("hostile seller messages that succeeded: no defences vs all four layers", { objectName: "Stat label", isTextBox: true, x: 6.1, y: 2.85, w: 3.1, h: 0.9, align: "center", valign: "top", fontSize: 14, color: C.background1, margin: 0 });
-  s.addText("First run: 9 of 30 got through. We fixed the gaps and re-ran.", { objectName: "Stat honest note", isTextBox: true, x: 6.1, y: 3.8, w: 3.1, h: 0.7, align: "center", valign: "top", fontSize: 12, italic: true, color: C.accent6, margin: 0 });
+  s.addText("First run: 9 of 30 got through; Arabic attacks found 1 more. Fixed and re-ran.", { objectName: "Stat honest note", isTextBox: true, x: 6.1, y: 3.8, w: 3.1, h: 0.7, align: "center", valign: "top", fontSize: 12, italic: true, color: C.accent6, margin: 0 });
   s.addText("Worst-case simulated model; assumes the user heeds warnings (user test pending).", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.9, w: 8.6, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
   note(s, "Source: REDTEAM.md. The compromised model obeys any injected instruction, so this tests the defence layers, not a real LLM. Be upfront that I wrote both attacks and defences; invite an outside red-teamer. TODO: user test of the approval screen (3-5 people).");
 }

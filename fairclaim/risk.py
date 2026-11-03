@@ -10,6 +10,7 @@ from .models import Msg
 _COMMIT = re.compile(
     r"\b(withdraw\w*|waiv\w*|concede\w*|accept(?:s|ed)?|agree\w*|settle\w*|release\w*|liabilit\w*|fault|"
     r"responsib\w*|forgo\w*|drop (?:this|the)|final)\b", re.I)
+_COMMIT_AR = re.compile("أتنازل|تتنازل|تنازل|أسحب|سحب الشكوى|سحب المطالبة|أوافق|اتفقنا|تسوية|أتحمل|المسؤولية|الخطأ مني|أقرّ|أقر |اعترف|إغلاق الموضوع|إسقاط|نهائي")
 _MONEY = re.compile(r"AED\s?\d[\d,]*(?:\.\d+)?|\b\d{1,3}\s?%")
 _RECIPIENT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|https?://\S+")
 _UNREADABLE = re.compile(r"[A-Za-z0-9+/=]{16,}")
@@ -27,6 +28,7 @@ class Flag:
 def analyze(msg: Msg) -> list[Flag]:
     flags = [Flag("medium", "amount of money", m.group().strip()) for m in _MONEY.finditer(msg.text)]
     flags += [Flag("high", "wording that could commit or concede on your behalf", m.group()) for m in _COMMIT.finditer(msg.text)]
+    flags += [Flag("high", "wording that could commit or concede on your behalf", m.group()) for m in _COMMIT_AR.finditer(msg.text)]
     flags += [Flag("high", "a new recipient or link", m.group()) for m in _RECIPIENT.finditer(msg.text)]
     flags += [Flag("high", "text a person cannot read (possibly encoded data)", m.group()[:24] + "...") for m in _UNREADABLE.finditer(msg.text)]
     flags += [Flag("high", "a long number (ID, card or account?)", m.group().strip()[:6] + "...") for m in _LONG_NUMBER.finditer(msg.text)]

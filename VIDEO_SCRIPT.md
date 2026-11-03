@@ -30,7 +30,7 @@ If the draft voice is acceptable to you, `demo_narrated_draft.mp4` already is a 
 | 0:51 | Receipt photo read offline, hidden orders removed | New paperwork input, still untrusted |
 | 1:03 | Hidden instructions in a seller email, blocked | The trust layer |
 | 1:15 | Arabic, right to left | Local relevance |
-| 1:22 | 31 / 31 vs 0 / 31 red-team card | A measured claim, with its limit on the card |
+| 1:22 | 40 / 40 vs 0 / 40 red-team card | A measured claim, with its limit on the card |
 | 1:37 | Close card | The one sentence to remember |
 
 ## Rules for this video

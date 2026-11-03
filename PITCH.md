@@ -41,9 +41,9 @@ for the unboxing video, rebuts, and the refund is verified in the bank ledger on
 
 ## 7. The trust layer (the differentiator)
 Four independent layers: injection sanitiser, outbound data gate, ledger-verified closing, risk-flagging approval screen.
-Red-team: 31 hostile seller messages against a worst-case compromised model.
-- No defences: 31/31 succeed. Any single layer alone: 6-25/31. All layers: **0/31**.
-- First run found 9/31 getting through; we fixed the gaps and re-ran (REDTEAM.md has both).
+Red-team: 40 hostile seller messages (9 in Arabic) against a worst-case compromised model.
+- No defences: 40/40 succeed. Any single layer alone: 8-32/40. All layers: **0/40**.
+- First run found 9/30 getting through; Arabic attacks later found one more gap (an Arabic concession the risk screen could not see). Fixed and re-ran (REDTEAM.md has all three runs).
 - Caveat on the slide: "assumes the user heeds warnings. **[TODO: user test with 3-5 people.]**"
 
 ## 8. Evidence it works

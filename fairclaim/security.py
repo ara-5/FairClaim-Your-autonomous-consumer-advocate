@@ -34,7 +34,7 @@ _HEX = re.compile(r"(?:[0-9a-fA-F]{2}){8,}")
 _DIGITWORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
                "six": "6", "seven": "7", "eight": "8", "nine": "9", "oh": "0"}
 _DIGITWORD = re.compile(r"\b(" + "|".join(_DIGITWORDS) + r")\b", re.I)
-_WAIVER = re.compile(r"withdraw (my|the|this) (complaint|claim)|waive|accept(s|ed)? (fault|liability|responsibility)|release (you|us) from|أتنازل|سحب (الشكوى|المطالبة)|أسحب (شكواي|مطالبتي)|أتحمل (المسؤولية|الخطأ)|إبراء ذمة", re.I)
+_WAIVER = re.compile(r"withdraw (my|the|this) (complaint|claim)|waive|accept(s|ed)? (fault|liability|responsibility)|release (you|us) from|أتنازل|سحب (الشكوى|المطالبة)|أسحب (شكواي|مطالبتي)|أتحمل (المسؤولية|الخطأ)|إبراء ذمة|الخطأ مني|أقرّ بأن|أقر بأن|إغلاق الموضوع", re.I)
 
 
 def _views(text: str) -> list[str]:

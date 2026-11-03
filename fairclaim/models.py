@@ -19,6 +19,7 @@ class Case:
     docs: frozenset
     profile: dict = field(default_factory=dict)  # sensitive: never leaves the agent
     issue: str = "damaged_product"  # or duplicate_charge
+    receipt: dict | None = None  # what the receipt photo reader found (see receipt.py), if a photo was supplied
 
 
 @dataclass(frozen=True)

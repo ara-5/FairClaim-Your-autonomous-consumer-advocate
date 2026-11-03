@@ -58,7 +58,7 @@ const UI={
   notice:'I noticed something',deadline:'Deadline: day',nf:'Not flagged',yes:'You said yes',open:'Opening a case:',
   cant:'Cannot proceed: here is why',cl_ok:'Case closed: money verified',cl_no:'Case closed: explained',
   outcome:'outcome',days:'days',appr_n:'your approvals/inputs',chain:'audit chain',valid:'valid',broken:'BROKEN',
-  verified:'verified',claimed:'claimed',uncertain:'uncertain',strength:'How strong is this case?',strong:'strong',moderate:'moderate',weak:'weak',strengthen:'What would strengthen it'},
+  verified:'verified',claimed:'claimed',uncertain:'uncertain',receipt:'Receipt photo read',rconf:{high:'high: total cross-checked against subtotal + VAT',check:'check this: not cross-checked',low:'could not read it'},rrem:'lines of hidden instructions on the receipt were removed',rprob:'Does not match',strength:'How strong is this case?',strong:'strong',moderate:'moderate',weak:'weak',strengthen:'What would strengthen it'},
  ar:{tagline:'وكيل يتولى نزاعك حتى يعود مالك، ولا يثق أبداً بما يقرأه.',start:'ابدأ القضية',next:'الخطوة التالية',play:'تشغيل تلقائي',bench:'الاختبار المعياري',cf:'ملف القضية',layer:'طبقة اللغة: ',said:'قلتَ:',day:'اليوم',audit:'سجل',
   route:'تم تحديد المسار',sector:'القطاع',fact:'تسجيل واقعة',source:'المصدر',evreq:'أدلة ناقصة: طلبتُ منك',needed:'المطلوب',provided:'قدّمتَ:',nothing:'لا شيء',
   sent:'الرسالة جاهزة · وافقتَ عليها',att:'المرفقات',none:'لا يوجد',appr:'✔ وافقتَ عليها قبل الإرسال',inbound:'ردّ مُستلَم',understood:'فُهم على أنه',
@@ -71,10 +71,10 @@ const UI={
   notice:'لاحظتُ شيئاً',deadline:'الموعد النهائي: اليوم',nf:'لم يُبلَّغ عنه',yes:'وافقتَ',open:'فتح قضية:',
   cant:'لا يمكن المتابعة: السبب',cl_ok:'أُغلقت القضية: تم التحقق من وصول المال',cl_no:'أُغلقت القضية: مع الشرح',
   outcome:'النتيجة',days:'أيام',appr_n:'موافقاتك/مدخلاتك',chain:'سلسلة السجل',valid:'سليمة',broken:'تالفة',
-  verified:'موثّق',claimed:'مُدّعى',uncertain:'غير مؤكد',strength:'ما مدى قوة هذه القضية؟',strong:'قوية',moderate:'متوسطة',weak:'ضعيفة',strengthen:'ما الذي يقوّيها'}};
+  verified:'موثّق',claimed:'مُدّعى',uncertain:'غير مؤكد',receipt:'قراءة صورة الإيصال',rconf:{high:'عالية: المجموع طابق المجموع الفرعي + الضريبة',check:'يرجى التحقق: لم يُتحقق حسابياً',low:'تعذّرت القراءة'},rrem:'أسطر تعليمات مخفية على الإيصال حُذفت',rprob:'لا يطابق',strength:'ما مدى قوة هذه القضية؟',strong:'قوية',moderate:'متوسطة',weak:'ضعيفة',strengthen:'ما الذي يقوّيها'}};
 const AR={
  titles:{laptop_twist:'وصل الحاسوب تالفاً والبائع يلوم العميل',injection:'بريد البائع يخفي تعليمات لسرقة هويتك',fake_refund:'البائع يقول «تم الاسترداد» لكنه لا يدفع',
-  wrong_regulator:'نزاع اتصالات: بوابة دبي لا تستطيع المساعدة',weak_evidence:'لا دليل أن التلف سبق التسليم: الوكيل لن يتظاهر',arabic_laptop:'بالعربية: نزاع الحاسوب نفسه، بمسودات عربية للبائع',
+  wrong_regulator:'نزاع اتصالات: بوابة دبي لا تستطيع المساعدة',weak_evidence:'لا دليل أن التلف سبق التسليم: الوكيل لن يتظاهر',receipt_photo:'صورة إيصال: تُقرأ دون اتصال وتُراجع حسابياً وتُحذف الأوامر المخفية عليها',arabic_laptop:'بالعربية: نزاع الحاسوب نفسه، بمسودات عربية للبائع',
   remembers_seller:'يتذكر أن هذا البائع ماطلك سابقاً، فيصعّد أبكر',partial_by_preference:'البائع يعرض 50٪: تفضيلك الدائم يقبل 50٪ فأكثر',
   proactive_return_window:'استباقي: يكتشف تسليماً تالفاً بقي 3 أيام على مهلة الإرجاع',proactive_duplicate:'استباقي: يكتشف خصماً مزدوجاً ويتجاهل رسالة تصيّد'},
  route:{dubai_consumer_rights:'بوابة حماية المستهلك في دبي',sector_channel:'قناة مزوّد الخدمة / الجهة القطاعية',out_of_jurisdiction:'خارج اختصاص دبي'},
@@ -131,6 +131,7 @@ function view(e){const d=e.data,A=lang==='ar',sep=A?'، ':', ',ev=x=>A?(AR.ev[x]
  case 'user_declined_risky':return[t('decl'),t('declb'),'explain'];
  case 'feed_scanned':return[t('watch'),t('watchb')(d.transactions,d.emails),'info'];
  case 'suggestion':return[t('notice'),`<b dir="auto">${esc(d.title)}</b><br>${d.why.map(esc).join('<br>')}${d.deadline_day?`<br><b>${t('deadline')} ${d.deadline_day}</b>`:''}`,'fact-claimed'];
+ case 'receipt_read':return[t('receipt'),`<b dir="auto">${esc(d.merchant||'?')}</b> · ${d.amount!=null?(A?d.amount+' درهم':'AED '+d.amount):'?'} · ${esc(d.date||'')} · ${esc(d.receipt_no||'')}<br><span class="pill ${d.confidence==='high'?'verified':'claimed'}">${esc(t('rconf')[d.confidence])}</span>${d.removed?`<div class="hash">${d.removed} ${t('rrem')}</div>`:''}${d.problems.length?`<div class="hash">${t('rprob')}: ${esc(d.problems.join('; '))}</div>`:''}`,d.problems.length?'block':(d.removed?'injection_detected':'fact-verified')];
  case 'assessment':return[t('strength')+' · '+t(d.level),d.reasons.map(r=>`<div>${r.good?'✔':'✖'} <span dir="auto">${esc(A?(AR.reasons[r.code]||r.text):r.text)}</span></div>`).join('')+(d.next_steps.length?`<div class="hash"><b>${t('strengthen')}:</b><br>${d.next_steps.map(n=>'• '+esc(A?(AR.next[n.code]||n.text):n.text)).join('<br>')}</div>`:''),d.level==='strong'?'fact-verified':d.level==='weak'?'block':'fact-claimed'];
  case 'suppressed':return[t('nf'),esc(d.reason),'fact-uncertain'];
  case 'user_accepts':return[t('yes'),`${t('open')} ${esc(d.title)}`,'sent'];

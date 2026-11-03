@@ -47,6 +47,10 @@ def build_markdown(audit: AuditLog, case, outcome: str, route: str) -> str:
             L.append(f"- Day {day}: received a reply (read as {d['label'].replace('_', ' ')}): \"{d['text']}\"")
         elif ev == "evidence_requested":
             L.append(f"- Day {day}: asked you for {', '.join(d['asked'])}; you provided {', '.join(d['received']) or 'nothing'}")
+        elif ev == "receipt_read":
+            note = f"; {d['removed']} line(s) of hidden instructions removed" if d.get("removed") else ""
+            prob = f"; problems: {', '.join(d['problems'])}" if d.get("problems") else ""
+            L.append(f"- Day {day}: read your receipt photo ({d['source']}): {d['merchant']}, AED {d['amount']}, confidence {d['confidence']}{note}{prob}")
         elif ev == "suggestion":
             L.append(f"- Day {day}: proactive alert: {d['title']}")
         elif ev == "user_accepts":

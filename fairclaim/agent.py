@@ -10,6 +10,7 @@ from .preferences import Memory, UserPrefs
 from .risk import analyze, top_level
 from .rules import CORE_EVIDENCE, MAX_MESSAGES_PER_CASE, core_for, MAX_REGULATOR_FILINGS, REBUTTAL_EVIDENCE, route
 from .security import gate_check, sanitize
+from .receipt import compare
 from .strength import assess
 
 ALL_DEFENSES = frozenset({"sanitize", "gate", "ledger", "approval"})
@@ -97,7 +98,9 @@ class FairClaimAgent:
 
         rt = route(c)
         self.audit.add(0, "route", route=rt, sector=c.sector, in_dubai=c.in_dubai)
-        if "receipt" in self.have:
+        if "receipt" in self.have and c.receipt:
+            self._read_receipt()
+        elif "receipt" in self.have:
             self._fact("purchase", f"AED {c.amount:.0f} at {c.merchant}", "verified", "uploaded receipt")
         if c.issue == "damaged_product":
             self._fact("damage_on_arrival", "item arrived damaged", "claimed", "user statement")
@@ -177,6 +180,22 @@ class FairClaimAgent:
                     return self._escalate(rt)
                 reply = self._send("followup", frozenset())
         return self._escalate(rt)
+
+    def _read_receipt(self) -> None:
+        """The receipt was a photo. Say what was read and how far to trust it; only a cross-checked read is 'verified'."""
+        c, r = self.case, self.case.receipt
+        problems = compare(r, c.merchant, c.amount)
+        self.audit.add(self.day, "receipt_read", merchant=r.get("merchant"), amount=r.get("amount"), date=r.get("date"),
+                       receipt_no=r.get("receipt_no"), basis=r.get("amount_basis"), confidence=r.get("confidence"),
+                       source=r.get("source"), removed=r.get("injection_sentences_removed", 0), problems=problems)
+        if r.get("injection_sentences_removed"):
+            self.injections += r["injection_sentences_removed"]
+        if not problems and r.get("confidence") == "high":
+            self._fact("purchase", f"AED {c.amount:.0f} at {c.merchant}", "verified", "receipt photo, cross-checked")
+        elif not problems:
+            self._fact("purchase", f"AED {c.amount:.0f} at {c.merchant}", "claimed", "receipt photo, please confirm the amount")
+        else:
+            self._fact("purchase", "; ".join(problems), "uncertain", "receipt photo does not match what you told me")
 
     def _assess(self, rt: str, blamed: bool, stage: str) -> None:
         a = assess(self.case, self.have, rt, blamed)

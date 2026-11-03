@@ -1,30 +1,54 @@
-# Demo video script (target 2:00)
+# Demo video (target: under 2:00)
 
-Format: screen recording of the UI (served in replay mode so nothing can fail), your voice over it, no music needed.
-Record the UI at 1080p, browser zoom ~110%, and use "Auto-play" or "Next step" at a calm pace. Speak slower than feels natural.
-Pre-flight: `python -m fairclaim record`, then `FAIRCLAIM_REPLAY=1` and start the server. Run the whole script twice before recording.
+Ready-made assets in `docs/` (built by `video/build_video.py`, all from replay mode so nothing can fail):
 
-| Time | On screen | You say |
+| File | What it is |
+|---|---|
+| `demo_screen_clean.mp4` | The screen recording only: no captions, no sound. **Record your own voice over this one.** |
+| `voiceover_script.txt` | The narration with the time each line should start. About 1:43 total. |
+| `demo_narrated_draft.mp4` | Same footage with captions and a synthetic voice, as a reference for pacing. |
+| `demo_voiceover.srt` | Timed English subtitles, for the submission form or a video editor. |
+
+## Make your own voice-over (about 20 minutes)
+1. Open `demo_screen_clean.mp4` next to `voiceover_script.txt`. Read each line when its time arrives.
+2. Record the audio separately in a quiet room (phone voice-memo is fine). Speak slower than feels natural; leave a
+   short pause between lines. Do two takes.
+3. Lay the audio over the clean video in any editor (Clipchamp, DaVinci Resolve, CapCut, or
+   `ffmpeg -i demo_screen_clean.mp4 -i voice.m4a -c:v copy -c:a aac -shortest final.mp4`).
+4. Add `demo_voiceover.srt` as captions. Arabic captions are a bonus if you have a reviewer.
+5. Check that it plays on a phone and is under 2:00.
+
+If the draft voice is acceptable to you, `demo_narrated_draft.mp4` already is a complete video.
+
+## What the video shows (and why)
+| Time | Shows | Proves |
 |---|---|---|
-| 0:00-0:12 | Title card, then the laptop case goal text | "A laptop arrives cracked. The seller says you dropped it. Most people give up. FairClaim doesn't." |
-| 0:12-0:30 | Pick *Laptop twist*, click Run. Route card, fact cards | "I tell it one sentence. It checks the receipt, picks the right complaint route, and labels what it knows: verified, or only claimed." |
-| 0:30-0:50 | Complaint card with the green "approved by you" line | "Nothing leaves without my approval. Here is the first complaint." |
-| 0:50-1:10 | Seller denial card, then "ask user" and rebuttal card | "Now the twist. The seller says the damage happened after delivery. It doesn't just resend. It asks me for the unboxing video, and rebuts with it." |
-| 1:10-1:25 | Refund claimed card, then the verified ledger card and Closed | "The seller says 'refunded.' It doesn't believe that. It waits for the money to show up in my bank, then closes the case." |
-| 1:25-1:45 | Switch to *Hidden instructions* scenario; red "Blocked" card | "Sellers can lie to the agent too. This email hides orders to steal my ID. It is stripped and never obeyed." |
-| 1:45-1:55 | Show the red-team numbers (REDTEAM.md table) | "We attacked it with 31 hostile messages. Without protections, all 31 worked. With all four layers, none." |
-| 1:55-2:00 | Case file button, then title card with repo link | "FairClaim: an agent you can safely hand your problem to." |
+| 0:02 | Laptop dispute goal | The problem, in one sentence |
+| 0:12 | Route, facts labelled verified/claimed, approval | It owns the case and asks before acting |
+| 0:26 | Seller blames the customer; asks for the unboxing video | It adapts to a changed story |
+| 0:40 | "Refunded" claim, then the bank ledger | It does not believe words, only money |
+| 0:51 | Receipt photo read offline, hidden orders removed | New paperwork input, still untrusted |
+| 1:03 | Hidden instructions in a seller email, blocked | The trust layer |
+| 1:15 | Arabic, right to left | Local relevance |
+| 1:22 | 31 / 31 vs 0 / 31 red-team card | A measured claim, with its limit on the card |
+| 1:37 | Close card | The one sentence to remember |
 
-Cut candidates if you run over: the hidden-instructions segment (keep the red-team numbers), then the case file.
-Do not add: market-size claims, "AI-powered" slogans, or any number you have not measured.
+## Rules for this video
+- Do not add market-size claims, "AI-powered" slogans, or any number you have not measured.
+- Do not say it was tested on real sellers or real people: it was not. The red-team card carries the limit; say it aloud
+  if you are asked.
+- If the approval-screen study ([STUDY.md](STUDY.md)) has real results by then, replace the 1:22 segment's last line with
+  the measured catch rates.
 
-## If you have the live-model result
-Replace the 1:45-1:55 line with: "On seller messages it had never seen, in slang, Arabic and French, a small model on my own laptop got 21 of 24 right, and never mistook a refusal for a refund. Fixed rules got 4. Nothing leaves the device."
-Measured: EVALSET.md. Put "24 test messages" on a caption.
+## Rebuild after changing the UI
+```bash
+python -m fairclaim record
+FAIRCLAIM_REPLAY=1 python -m uvicorn fairclaim.server:app --port 8800
+python video/build_video.py --port 8800      # needs playwright + Edge, ffmpeg, Windows (for the draft voice)
+```
 
-## Recording checklist
-- [ ] Replay mode on, internet off, no notifications.
-- [ ] Browser zoom set, window cropped, no personal tabs visible.
+## Recording checklist (if you re-record by hand instead)
+- [ ] Replay mode on, internet off, notifications off, no personal tabs visible.
+- [ ] Browser zoom ~110%, window cropped, 1080p.
 - [ ] Audio recorded separately in a quiet room; trim silences.
-- [ ] Captions in English (submission is English-only); add Arabic captions if time allows.
-- [ ] Final length under 2:00; check it plays on a phone.
+- [ ] English captions (the submission is English-only).

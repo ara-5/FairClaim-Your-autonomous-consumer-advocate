@@ -10,9 +10,9 @@ A personal consumer-advocate agent. You tell it one sentence. It owns the disput
 
 [![tests](https://img.shields.io/badge/tests-50%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F31%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
 
-[![FairClaim demo: click for the full 90-second video](docs/demo.gif)](docs/demo.mp4)
+[![FairClaim demo: click for the full video](docs/demo.gif)](docs/demo_narrated_draft.mp4)
 
-**[▶ Watch the full 90-second demo (mp4)](docs/demo.mp4)** · [Pitch deck](deck/FairClaim_pitch.pptx) · [Red-team results](REDTEAM.md) · [Evaluation protocol](EVALSET.md)
+**[▶ Watch the full demo (1:43, draft voice)](docs/demo_narrated_draft.mp4)** · [Pitch deck](deck/FairClaim_pitch.pptx) · [Video script and clean screen cut](VIDEO_SCRIPT.md) · [Red-team results](REDTEAM.md) · [Evaluation protocol](EVALSET.md)
 
 </div>
 

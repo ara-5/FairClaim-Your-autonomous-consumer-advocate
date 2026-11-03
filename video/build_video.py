@@ -48,9 +48,9 @@ CLOSE_CARD = """<div style="font:700 64px Cambria,serif">FairClaim</div>
 <div style="font:20px system-ui;margin-top:30px;color:#9fb3c8">github.com/ara-5/FairClaim-Your-autonomous-consumer-advocate</div>"""
 
 OVERLAY_JS = """(()=>{const mk=(id,css)=>{let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d)}return d};
-window.setTop=t=>{mk('ovt','position:fixed;top:0;left:0;right:0;z-index:99;background:#0B1F33;color:#fff;font:600 20px system-ui;padding:12px 24px;text-align:center').textContent=t};
-window.setCap=t=>{const d=mk('ovc','position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;background:#F2A541;color:#0B1F33;font:600 20px system-ui,Tahoma;padding:9px 20px;border-radius:12px;max-width:86%;text-align:center;box-shadow:0 4px 18px #0004');d.textContent=t;d.style.display=t?'block':'none'};
-window.setCard=h=>{const d=mk('ovk','position:fixed;inset:0;z-index:98;background:#0B1F33;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center');d.innerHTML=h;d.style.display=h?'flex':'none'};
+window.setTop=t=>{mk('ovt','position:fixed;top:0;left:0;right:0;z-index:99;background:#0B1F33;color:#fff;font:600 20px system-ui;padding:12px 24px;text-align:center').textContent=t;document.getElementById('ovt').dir='ltr'};
+window.setCap=t=>{const d=mk('ovc','position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;background:#F2A541;color:#0B1F33;font:600 20px system-ui,Tahoma;padding:9px 20px;border-radius:12px;max-width:86%;text-align:center;box-shadow:0 4px 18px #0004');d.dir='ltr';d.textContent=t;d.style.display=t?'block':'none'};
+window.setCard=h=>{const d=mk('ovk','position:fixed;inset:0;z-index:98;background:#0B1F33;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center');d.dir='ltr';d.innerHTML=h;d.style.display=h?'flex':'none'};
 document.body.style.paddingBottom='90px'})()"""
 
 

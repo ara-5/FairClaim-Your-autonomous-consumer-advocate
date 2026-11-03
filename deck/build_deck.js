@@ -186,7 +186,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Evidence it works", { placeholder: "title" });
-  s.addChart(pres.charts.BAR, [{ name: "Correct", labels: ["Fixed keyword rules", "Local 3B model"], values: [16.7, 87.5] }], {
+  s.addChart(pres.charts.BAR, [{ name: "Correct", labels: ["Fixed keyword rules", "Local 3B model"], values: [37.5, 87.5] }], {
     objectName: "Accuracy chart", x: 0.5, y: 1.3, w: 4.6, h: 3.4, barDir: "col",
     chartColors: ["8A94A6", "0E7C7B"],
     showTitle: true, title: "Reads unseen seller messages correctly (%)", titleFontSize: 14, titleColor: "0B1F33", titleFontFace: "+mn-lt",
@@ -202,7 +202,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
     s.addText(n, { objectName: `Stat ${i + 1} number`, isTextBox: true, x: 5.6, y: y + 0.1, w: 3.7, h: 0.7, fontSize: 36, bold: true, color: C.accent1, fontFace: THEME.headFontFace, margin: 0 });
     s.addText(l, { objectName: `Stat ${i + 1} label`, isTextBox: true, x: 5.6, y: y + 0.8, w: 3.7, h: 0.7, fontSize: 13, color: C.text1, valign: "top", margin: 0 });
   });
-  s.addText("24 fresh messages written before the final prompt was run; one labeller; simulated sellers. See EVALSET.md.", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.85, w: 8.8, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
+  s.addText("24 fresh messages, one labeller. Rules were 16.7% before Arabic keywords were added later. Simulated sellers. See EVALSET.md.", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.85, w: 8.8, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
   note(s, "Chart: EVALSET.md set 2 (clean held-out). The model runs locally via Ollama (llama3.2:3b); nothing leaves the device. Say the limits out loud: small test, my own labels, simulated sellers. A judge trusts a stated limit more than a perfect score. TODO: real dispute stories and outside testers.");
 }
 

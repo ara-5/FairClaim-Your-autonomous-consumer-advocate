@@ -164,11 +164,11 @@ Everything below uses simulated sellers: the same author wrote both sides, so th
 
 | | Fixed rules | Local `llama3.2:3b` (Ollama, no data leaves the machine) |
 |---|---|---|
-| Correct | 16.7% | **87.5%** |
+| Correct | 37.5% (16.7% before Arabic keywords were added) | **87.5%** |
 | Mistook a non-refund for a refund | n/a | **0** |
 | Missed a real refund claim | n/a | **0** |
 
-Small test, one labeller: see [EVALSET.md](EVALSET.md) for the protocol and what is and is not a clean held-out result.
+The rules gained Arabic keywords after a demo exposed a gap, so their Arabic items are no longer held-out (details in the protocol). Small test, one labeller: see [EVALSET.md](EVALSET.md) for the protocol and what is and is not a clean held-out result.
 
 ## Run it
 

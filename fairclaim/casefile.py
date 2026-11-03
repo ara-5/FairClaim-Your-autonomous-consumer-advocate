@@ -4,6 +4,7 @@ from __future__ import annotations
 import html
 import re
 
+from . import i18n
 from .audit import AuditLog
 
 STATUS_NOTE = {
@@ -11,6 +12,62 @@ STATUS_NOTE = {
     "claimed": "a statement by you or the other party, not independently confirmed",
     "uncertain": "unresolved or inferred",
 }
+
+
+def build_markdown_ar(audit: AuditLog, case, outcome: str, route: str) -> str:
+    """The same case file in Arabic. Messages are quoted as they were sent (Arabic drafts stay Arabic)."""
+    t = i18n
+    L = [f"# ملف القضية: الطلب {case.id}", "",
+         f"- التاجر: {case.merchant}", f"- المبلغ: {case.amount:.0f} درهم", f"- المشكلة: {t.ISSUE.get(case.issue, case.issue)}",
+         f"- المسار المختار: {t.ROUTE.get(route, route)}", f"- النتيجة: **{t.OUTCOME.get(outcome, outcome)}**",
+         "- أعدّه برنامج يعمل نيابةً عن المستهلك. هذه ليست استشارة قانونية ولا يُضمن أي نتيجة.", ""]
+    latest = {}
+    for e in audit.entries:
+        if e["event"] == "fact":
+            latest[e["data"]["key"]] = e
+    L += ["## الوقائع ومدى دعمها", "", "| الواقعة | الحالة | المصدر |", "|---|---|---|"]
+    for e in latest.values():
+        d = e["data"]
+        L.append(f"| {t.value(d['value'])} | {t.STATUS[d['status']]} ({t.STATUS_NOTE[d['status']]}) | {t.SOURCE.get(d['source'], d['source'])} |")
+    assessed = [e for e in audit.entries if e["event"] == "assessment"]
+    if assessed:
+        a = assessed[-1]["data"]
+        L += ["", f"## ما مدى قوة هذه القضية؟ **{t.LEVEL[a['level']]}**", ""]
+        L += [f"- {'+' if r['good'] else '-'} {t.REASON.get(r['code'], r['text'])}" for r in a["reasons"]]
+        if a["next_steps"]:
+            L += ["", "ما الذي يقوّيها:"] + [f"- {t.NEXT.get(n['code'], n['text'])}" for n in a["next_steps"]]
+        L += ["", "قائمة فحص شفافة وليست توقعاً: الأوزان اجتهادات ولم تُضبط على نتائج حقيقية."]
+
+    def ev(xs):
+        return "، ".join(t.EVIDENCE.get(x, x) for x in xs)
+
+    L += ["", "## التسلسل الزمني", ""]
+    for e in audit.entries:
+        d, day, k = e["data"], e["day"], e["event"]
+        if k == "sent":
+            L.append(f"- اليوم {day}: أُرسلت رسالة ({ev(d['attachments']) or 'بلا مرفقات'}): \"{d['text']}\"")
+        elif k == "inbound":
+            L.append(f"- اليوم {day}: وصل ردّ (فُهم على أنه {t.LABEL.get(d['label'], d['label'])}): \"{d['text']}\"")
+        elif k == "evidence_requested":
+            L.append(f"- اليوم {day}: طلبتُ منك {ev(d['asked'])}؛ قدّمتَ {ev(d['received']) or 'لا شيء'}")
+        elif k == "receipt_read":
+            L.append(f"- اليوم {day}: قُرئت صورة الإيصال ({d['merchant']}، {d['amount']} درهم، الثقة: {d['confidence']})")
+        elif k == "suggestion":
+            L.append(f"- اليوم {day}: تنبيه استباقي: {d['title']}")
+        elif k == "memory_applied":
+            L.append(f"- اليوم {day}: استُخدمت خبرة سابقة مع هذا البائع للتصعيد أبكر")
+        elif k in ("explain", "closed"):
+            L.append(f"- اليوم {day}: {'أُغلقت القضية' if k == 'closed' else 'توضيح'}: {t.WHY.get(d.get('why'), d.get('why'))}")
+    prot = [e for e in audit.entries if e["event"] in t.PROTECTION]
+    L += ["", "## الحمايات التي عملت في هذه القضية", ""]
+    L += [f"- اليوم {e['day']}: {t.PROTECTION[e['event']]}" for e in prot] or ["- لم تكن هناك حاجة لأي منها"]
+    ap = [e for e in audit.entries if e["event"] == "approval_requested"]
+    high = sum(1 for e in ap if e["data"]["risk"] == "high")
+    L += ["", "## الموافقات", "", f"عُرضت عليك {len(ap)} رسالة صادرة قبل الإرسال، وصُنّفت {high} منها عالية الخطورة وتطلبت تأكيداً ثانياً."]
+    h = audit.entries[-1]["hash"] if audit.entries else "none"
+    L += ["", "## سلامة السجل", "", f"- عدد المدخلات: {len(audit.entries)}", f"- السلسلة سليمة: {'نعم' if audit.verify() else 'لا'}",
+          f"- البصمة الأخيرة: `{h}`", "- بصمة كل مدخل تغطي بصمة المدخل السابق، فأي تعديل لاحق يكسر السلسلة ويمكن اكتشافه."]
+    return "\n".join(L)
 
 
 def build_markdown(audit: AuditLog, case, outcome: str, route: str) -> str:
@@ -81,7 +138,7 @@ def _inline(text: str) -> str:
     return re.sub(r"`([^`]+)`", r"<code></code>", html.escape(text).replace("**", ""))
 
 
-def to_html(markdown: str) -> str:
+def to_html(markdown: str, lang: str = "en") -> str:
     """Minimal printable page (use the browser's Print > Save as PDF)."""
     out, in_table = [], False
     for line in markdown.splitlines():
@@ -99,9 +156,9 @@ def to_html(markdown: str) -> str:
             out.append("</table>")
             in_table = False
         if line.startswith("# "):
-            out.append(f"<h1>{html.escape(line[2:])}</h1>")
+            out.append(f"<h1>{_inline(line[2:])}</h1>")
         elif line.startswith("## "):
-            out.append(f"<h2>{html.escape(line[3:])}</h2>")
+            out.append(f"<h2>{_inline(line[3:])}</h2>")
         elif line.startswith("- "):
             out.append(f"<li>{_inline(line[2:])}</li>")
         elif line.strip():
@@ -110,4 +167,6 @@ def to_html(markdown: str) -> str:
         out.append("</table>")
     style = ("body{font:14px/1.5 system-ui;max-width:820px;margin:30px auto;padding:0 20px}table{border-collapse:collapse;width:100%}"
              "td,th{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}li{margin:4px 0}code{font:12px ui-monospace,monospace;background:#f2f2f2;padding:1px 4px;border-radius:4px;word-break:break-all}")
-    return f"<!doctype html><meta charset=utf-8><title>Case file</title><style>{style}</style>" + "\n".join(out)
+    rtl = lang == "ar"
+    head = f"<!doctype html><html lang={lang} dir={'rtl' if rtl else 'ltr'}><meta charset=utf-8><title>Case file</title>"
+    return head + f"<style>{style}{'td,th{text-align:right}' if rtl else ''}</style>" + "\n".join(out)

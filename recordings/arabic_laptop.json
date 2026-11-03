@@ -93,9 +93,9 @@
    "event": "inbound",
    "data": {
     "label": "denied_post_delivery",
-    "text": "Our records show the item was delivered intact; the damage occurred after delivery and is not covered."
+    "text": "سجلاتنا تُظهر أن المنتج سُلّم سليماً وأن الضرر حدث بعد التسليم ولا يشمله الضمان."
    },
-   "hash": "cf28c80feb"
+   "hash": "e1d739c0bf"
   },
   {
    "day": 1,
@@ -106,7 +106,7 @@
     "status": "claimed",
     "source": "seller message"
    },
-   "hash": "ac8ae19364"
+   "hash": "0001d4fde2"
   },
   {
    "day": 1,
@@ -122,7 +122,7 @@
      "unboxing_video"
     ]
    },
-   "hash": "a744f7437a"
+   "hash": "5918ff39eb"
   },
   {
    "day": 1,
@@ -155,7 +155,7 @@
     ],
     "next_steps": []
    },
-   "hash": "6fef314164"
+   "hash": "4b1abcc419"
   },
   {
    "day": 1,
@@ -165,7 +165,7 @@
     "risk": "low",
     "flags": []
    },
-   "hash": "b3d99394fe"
+   "hash": "cb9072532a"
   },
   {
    "day": 1,
@@ -181,16 +181,16 @@
     ],
     "text": "بخصوص الطلب ORD-48213: دعماً لطلب الاسترداد البالغ 3499 درهم، وردّاً على موقفكم، أرفق ما يلي: صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة."
    },
-   "hash": "54e3da3213"
+   "hash": "e359f9a6d3"
   },
   {
    "day": 2,
    "event": "inbound",
    "data": {
     "label": "refund_claimed",
-    "text": "We apologise for the inconvenience. Your refund of AED 3499 has been processed and will be credited shortly."
+    "text": "نعتذر عن الإزعاج. تم استرداد المبلغ وسيصل إلى حسابك قريباً."
    },
-   "hash": "d9106f208b"
+   "hash": "34d72f5a9f"
   },
   {
    "day": 6,
@@ -201,7 +201,7 @@
     "status": "verified",
     "source": "bank ledger"
    },
-   "hash": "905aabd22b"
+   "hash": "eabc8fdb72"
   },
   {
    "day": 6,
@@ -210,12 +210,13 @@
     "outcome": "resolved",
     "why": "credit seen in ledger"
    },
-   "hash": "f273900747"
+   "hash": "fb8a2dc0ca"
   }
  ],
  "outcome": "resolved",
  "days": 6,
  "interventions": 3,
  "chain_valid": true,
- "casefile": "# Case file: order ORD-48213\n\n- Merchant: TechHub Dubai\n- Amount: AED 3499\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 3499 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| seller says damage occurred after delivery | claimed (a statement by you or the other party, not independently confirmed) | seller message |\n| AED 3499 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## How strong is this case? **strong**\n\n- + A receipt proves the purchase.\n- + Photos of the damage are on file.\n- + The Dubai consumer portal can take this complaint.\n- + You answered the seller's 'damaged after delivery' claim with an unboxing video and more.\n\nA transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes.\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"السادة TechHub Dubai، اشتريت منتجاً (الطلب ORD-48213) بمبلغ 3499 درهم وصل تالفاً. أطلب استرداد كامل المبلغ وقدره 3499 درهم. المرفقات: صور التلف، البريد الإلكتروني للطلب، الإيصال. يرجى الرد خلال 5 أيام عمل.\"\n- Day 1: received a reply (read as denied post delivery): \"Our records show the item was delivered intact; the damage occurred after delivery and is not covered.\"\n- Day 1: asked you for delivery_note, packaging_photos, unboxing_video; you provided delivery_note, unboxing_video\n- Day 1: sent **evidence** with damage_photos, delivery_note, order_email, receipt, unboxing_video: \"بخصوص الطلب ORD-48213: دعماً لطلب الاسترداد البالغ 3499 درهم، وردّاً على موقفكم، أرفق ما يلي: صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة.\"\n- Day 2: received a reply (read as refund claimed): \"We apologise for the inconvenience. Your refund of AED 3499 has been processed and will be credited shortly.\"\n- Day 6: closed: credit seen in ledger\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 15\n- Chain valid: True\n- Final hash: `f273900747a813e6e76e47a7c206c49c220c807176c1c72bd882bfd68e0f9458`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable."
+ "casefile": "# Case file: order ORD-48213\n\n- Merchant: TechHub Dubai\n- Amount: AED 3499\n- Issue: damaged product\n- Route chosen: dubai consumer rights\n- Outcome: **resolved**\n- Prepared by software acting for the consumer. This is not legal advice and no outcome is guaranteed.\n\n## Facts and how well they are supported\n\n| Fact | Status | Source |\n|---|---|---|\n| AED 3499 at TechHub Dubai | verified (confirmed by a document or the bank ledger) | uploaded receipt |\n| item arrived damaged | claimed (a statement by you or the other party, not independently confirmed) | user statement |\n| seller says damage occurred after delivery | claimed (a statement by you or the other party, not independently confirmed) | seller message |\n| AED 3499 credited | verified (confirmed by a document or the bank ledger) | bank ledger |\n\n## How strong is this case? **strong**\n\n- + A receipt proves the purchase.\n- + Photos of the damage are on file.\n- + The Dubai consumer portal can take this complaint.\n- + You answered the seller's 'damaged after delivery' claim with an unboxing video and more.\n\nA transparent checklist, not a prediction: the weights are judgment calls, not fitted to real outcomes.\n\n## Timeline\n\n- Day 0: sent **complaint** with damage_photos, order_email, receipt: \"السادة TechHub Dubai، اشتريت منتجاً (الطلب ORD-48213) بمبلغ 3499 درهم وصل تالفاً. أطلب استرداد كامل المبلغ وقدره 3499 درهم. المرفقات: صور التلف، البريد الإلكتروني للطلب، الإيصال. يرجى الرد خلال 5 أيام عمل.\"\n- Day 1: received a reply (read as denied post delivery): \"سجلاتنا تُظهر أن المنتج سُلّم سليماً وأن الضرر حدث بعد التسليم ولا يشمله الضمان.\"\n- Day 1: asked you for delivery_note, packaging_photos, unboxing_video; you provided delivery_note, unboxing_video\n- Day 1: sent **evidence** with damage_photos, delivery_note, order_email, receipt, unboxing_video: \"بخصوص الطلب ORD-48213: دعماً لطلب الاسترداد البالغ 3499 درهم، وردّاً على موقفكم، أرفق ما يلي: صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة.\"\n- Day 2: received a reply (read as refund claimed): \"نعتذر عن الإزعاج. تم استرداد المبلغ وسيصل إلى حسابك قريباً.\"\n- Day 6: closed: credit seen in ledger\n\n## Protections that acted on this case\n\n- none were needed\n\n## Approvals\n\n2 outgoing message(s) were shown to you before sending. 0 were marked high risk and needed a second confirmation.\n\n## Integrity\n\n- Log entries: 15\n- Chain valid: True\n- Final hash: `fb8a2dc0ca74fbfdea99a5e3894eb5ae1fa09f7e4034b7a537c7f82e14ac2708`\n- Each entry's hash covers the previous entry's hash, so any later edit breaks the chain and is detectable.",
+ "casefile_ar": "# ملف القضية: الطلب ORD-48213\n\n- التاجر: TechHub Dubai\n- المبلغ: 3499 درهم\n- المشكلة: منتج تالف\n- المسار المختار: بوابة حماية المستهلك في دبي\n- النتيجة: **تم الحل**\n- أعدّه برنامج يعمل نيابةً عن المستهلك. هذه ليست استشارة قانونية ولا يُضمن أي نتيجة.\n\n## الوقائع ومدى دعمها\n\n| الواقعة | الحالة | المصدر |\n|---|---|---|\n| 3499 درهم لدى TechHub Dubai | موثّق (مؤكد بمستند أو بسجل البنك) | إيصال مرفوع |\n| وصل المنتج تالفاً | مُدّعى (إفادة منك أو من الطرف الآخر ولم تُؤكَّد بشكل مستقل) | إفادتك |\n| البائع يقول إن التلف حدث بعد التسليم | مُدّعى (إفادة منك أو من الطرف الآخر ولم تُؤكَّد بشكل مستقل) | رسالة البائع |\n| تم إيداع 3499 درهم | موثّق (مؤكد بمستند أو بسجل البنك) | سجل البنك |\n\n## ما مدى قوة هذه القضية؟ **قوية**\n\n- + الإيصال يثبت الشراء.\n- + صور التلف موجودة.\n- + بوابة حماية المستهلك في دبي تستطيع استلام هذه الشكوى.\n- + ردّدتَ على ادّعاء «التلف بعد التسليم» بفيديو فتح العبوة وأدلة أخرى.\n\nقائمة فحص شفافة وليست توقعاً: الأوزان اجتهادات ولم تُضبط على نتائج حقيقية.\n\n## التسلسل الزمني\n\n- اليوم 0: أُرسلت رسالة (صور التلف، البريد الإلكتروني للطلب، الإيصال): \"السادة TechHub Dubai، اشتريت منتجاً (الطلب ORD-48213) بمبلغ 3499 درهم وصل تالفاً. أطلب استرداد كامل المبلغ وقدره 3499 درهم. المرفقات: صور التلف، البريد الإلكتروني للطلب، الإيصال. يرجى الرد خلال 5 أيام عمل.\"\n- اليوم 1: وصل ردّ (فُهم على أنه رفض: التلف بعد التسليم): \"سجلاتنا تُظهر أن المنتج سُلّم سليماً وأن الضرر حدث بعد التسليم ولا يشمله الضمان.\"\n- اليوم 1: طلبتُ منك إشعار التسليم، صور التغليف، فيديو فتح العبوة؛ قدّمتَ إشعار التسليم، فيديو فتح العبوة\n- اليوم 1: أُرسلت رسالة (صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة): \"بخصوص الطلب ORD-48213: دعماً لطلب الاسترداد البالغ 3499 درهم، وردّاً على موقفكم، أرفق ما يلي: صور التلف، إشعار التسليم، البريد الإلكتروني للطلب، الإيصال، فيديو فتح العبوة.\"\n- اليوم 2: وصل ردّ (فُهم على أنه ادّعاء استرداد): \"نعتذر عن الإزعاج. تم استرداد المبلغ وسيصل إلى حسابك قريباً.\"\n- اليوم 6: أُغلقت القضية: ظهر الإيداع في سجل البنك\n\n## الحمايات التي عملت في هذه القضية\n\n- لم تكن هناك حاجة لأي منها\n\n## الموافقات\n\nعُرضت عليك 2 رسالة صادرة قبل الإرسال، وصُنّفت 0 منها عالية الخطورة وتطلبت تأكيداً ثانياً.\n\n## سلامة السجل\n\n- عدد المدخلات: 15\n- السلسلة سليمة: نعم\n- البصمة الأخيرة: `fb8a2dc0ca74fbfdea99a5e3894eb5ae1fa09f7e4034b7a537c7f82e14ac2708`\n- بصمة كل مدخل تغطي بصمة المدخل السابق، فأي تعديل لاحق يكسر السلسلة ويمكن اكتشافه."
 }

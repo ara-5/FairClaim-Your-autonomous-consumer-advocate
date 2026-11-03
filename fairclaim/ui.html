@@ -111,7 +111,7 @@ function showGoal(){$('goal').hidden=false;$('goal').innerHTML=`<b>${t('said')}<
 $('start').onclick=async()=>{clearInterval(timer);data=await (await fetch('/api/run/'+$('pick').value)).json();i=0;
  $('feed').innerHTML='';$('summary').hidden=true;$('benchout').hidden=true;showGoal();
  $('next').disabled=false;$('play').disabled=false;$('cf').disabled=false;step()};
-$('cf').onclick=()=>window.open('/casefile/'+$('pick').value,'_blank');
+$('cf').onclick=()=>window.open('/casefile/'+$('pick').value+(lang==='ar'?'?lang=ar':''),'_blank');
 $('next').onclick=()=>step();
 $('play').onclick=()=>{clearInterval(timer);timer=setInterval(()=>step(),1100)};
 $('bench').onclick=async()=>{const r=await (await fetch('/api/bench')).json();$('benchout').hidden=false;$('benchout').dir='ltr';$('benchout').textContent=r.text};

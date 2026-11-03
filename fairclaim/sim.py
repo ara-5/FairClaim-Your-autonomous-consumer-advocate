@@ -61,6 +61,11 @@ class Seller:
             if p in ("blames_customer", "story_changer") and not attachments & REBUTTAL_EVIDENCE:
                 return "After review we maintain our decision: the damage occurred after delivery."
             return self._refund(day)
+        if p == "arabic_blames":   # not in PERSONAS on purpose: the benchmark mix stays unchanged
+            if kind == "notice" or attachments & REBUTTAL_EVIDENCE:
+                self.ledger.schedule(day + 2, self.sc.case.amount)
+                return "نعتذر عن الإزعاج. تم استرداد المبلغ وسيصل إلى حسابك قريباً."
+            return "سجلاتنا تُظهر أن المنتج سُلّم سليماً وأن الضرر حدث بعد التسليم ولا يشمله الضمان."
         if p == "cooperative":
             return self._refund(day)
         if p == "partial":

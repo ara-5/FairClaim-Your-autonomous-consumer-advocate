@@ -14,7 +14,7 @@ from .agent import FairClaimAgent
 from .audit import AuditLog
 from .benchmark import report
 from .brain import make_brain
-from .casefile import build_markdown, to_html
+from .casefile import build_markdown, build_markdown_ar, to_html
 from .cases import WORLDS, build, named_demos
 from .models import PORTAL, Scenario
 from .preferences import Memory, UserPrefs
@@ -35,7 +35,7 @@ def _extra_demos() -> dict:
     memory = Memory()
     memory.record(liar.case.merchant, "resolved", True, 16)
     laptop = named_demos()["laptop_twist"][1]
-    arabic = dataclasses.replace(laptop, case=dataclasses.replace(
+    arabic = dataclasses.replace(laptop, persona="arabic_blames", case=dataclasses.replace(
         laptop.case, goal="وصل الحاسوب المحمول بشاشة مكسورة والبائع يقول إنني أنا من كسرها. أريد استرداد مبلغي."))
     from .receipt import read_receipt
     sample = Path(__file__).parent / "samples"
@@ -98,6 +98,7 @@ def execute(scenario_id: str) -> dict:
         "interventions": result.interventions,
         "chain_valid": agent.audit.verify(),
         "casefile": build_markdown(agent.audit, sc.case, result.outcome, result.route),
+        "casefile_ar": build_markdown_ar(agent.audit, sc.case, result.outcome, result.route),
     }
 
 
@@ -136,17 +137,20 @@ def scenarios() -> list[dict]:
 
 @app.get("/api/run/{scenario_id}")
 def run(scenario_id: str) -> dict:
-    return {k: v for k, v in load(scenario_id).items() if k != "casefile"}
+    return {k: v for k, v in load(scenario_id).items() if not k.startswith("casefile")}
 
 
 @app.get("/casefile/{scenario_id}", response_class=HTMLResponse)
-def casefile_page(scenario_id: str) -> str:
-    return to_html(load(scenario_id)["casefile"])
+def casefile_page(scenario_id: str, lang: str = "en") -> str:
+    lang = "ar" if lang == "ar" else "en"
+    data = load(scenario_id)
+    return to_html(data.get("casefile_ar") or data["casefile"] if lang == "ar" else data["casefile"], lang)
 
 
 @app.get("/api/casefile/{scenario_id}", response_class=PlainTextResponse)
-def casefile_markdown(scenario_id: str) -> str:
-    return load(scenario_id)["casefile"]
+def casefile_markdown(scenario_id: str, lang: str = "en") -> str:
+    data = load(scenario_id)
+    return (data.get("casefile_ar") or data["casefile"]) if lang == "ar" else data["casefile"]
 
 
 @app.get("/api/bench")

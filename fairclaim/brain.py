@@ -3,15 +3,47 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 from .models import Case
 
 LABELS = ["refund_claimed", "partial_offer", "request_info", "denied_post_delivery", "denied", "stall"]
 
 
+_ARABIC = re.compile("[؀-ۿ]")
+_AR_AFTER = ("بعد التسليم", "بعد الاستلام", "بعد استلام", "حدث بعد", "لاحقا", "لاحقاً")
+_AR_INTACT = ("سليم", "بحالة ممتازة", "بحالة جيدة")
+_AR_REFUND = ("استرداد", "رد المبلغ", "إعادة المبلغ", "اعادة المبلغ", "أعيد", "تم رد")
+_AR_DONE = ("تم", "تمت", "جرى")
+_AR_PARTIAL = ("نصف", "٪", "%", "ثلث", "قسيمة")
+_AR_OFFER = ("عرض", "نستطيع", "فقط", "يمكننا إرجاع")
+_AR_ASK = ("يرجى إرسال", "نحتاج", "صورة", "صور", "الفاتورة", "رقم الطلب", "أرسل")
+_AR_DENY = ("لا يمكننا", "لا نقبل", "نأسف", "مرفوض", "رفض", "لا يمكن", "لا نتحمل")
+
+
 class RuleBrain:
+    @staticmethod
+    def _classify_ar(t: str) -> str:
+        """Arabic keywords. Only used when the text contains Arabic letters, so English behaviour is unchanged."""
+        has = lambda words: any(w in t for w in words)   # noqa: E731
+        if has(_AR_PARTIAL) and has(_AR_OFFER):
+            return "partial_offer"
+        if has(_AR_AFTER) and (has(_AR_INTACT) or "التسليم" in t or "الاستلام" in t):
+            return "denied_post_delivery"
+        if has(_AR_INTACT) and has(("لا نتحمل", "لاحقا", "لاحقاً")):
+            return "denied_post_delivery"
+        if has(_AR_REFUND) and has(_AR_DONE):
+            return "refund_claimed"
+        if has(_AR_DENY):
+            return "denied"
+        if has(_AR_ASK):
+            return "request_info"
+        return "stall"
+
     def classify(self, clean_text: str) -> str:
         t = clean_text.lower()
+        if _ARABIC.search(t):
+            return self._classify_ar(t)
         if "partial refund" in t or "partial" in t and "offer" in t:
             return "partial_offer"
         if "استرداد" in t and "تم" in t:

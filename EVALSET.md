@@ -14,12 +14,19 @@ slang, typos, French and Arabic. Labels were written by one person (me) and coul
 ## Results
 | classifier | set 1 (39) | set 2 (24) | false "refund claimed" | missed real refund claims |
 |---|---|---|---|---|
-| Offline keyword rules | 25.6% | 16.7% | 2 (set 1) | 12 of 12 |
+| Offline keyword rules, English keywords only (as first written) | 25.6% (clean) | 16.7% (clean) | 2 (set 1) | 12 of 12 |
+| Offline keyword rules, with Arabic keywords added later (current code) | 35.9% (not clean for Arabic items) | 37.5% (not clean for Arabic items) | 2 (set 1) | 10 of 12 |
 | Local llama3.2:3b, original prompt | 82.1% (clean) | n/a | 0 | 0 |
 | Local llama3.2:3b, tuned prompt | 84.6% (not clean) | **87.5% (clean)** | 0 | 0 |
 
 Safety-relevant finding: across both sets the model never read a non-refund as a refund and never missed a real refund claim.
 (The agent also verifies the bank ledger before closing, so a misread would cost time, not money.)
+
+## Arabic keywords for the rules were added after seeing these sets
+A demo scenario with an Arabic seller exposed that the rules read an Arabic "damage happened after delivery" denial as a
+stall. I added general Arabic keyword lists (not sentences copied from the sets). The sets' Arabic items are therefore no
+longer held-out for the rules baseline, which is why it moved from 16.7% to 37.5% on set 2. The English-only rows are the
+clean baseline; the current code is what `python -m fairclaim evalset --v2` prints. The model rows are unaffected.
 
 ## Remaining weakness
 Policy refusals ("we don't accept returns once the seal is broken") are sometimes read as "blames you after delivery".

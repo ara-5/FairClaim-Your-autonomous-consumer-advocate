@@ -283,3 +283,24 @@ def test_receipt_photo_scenario_verifies_purchase_and_removes_hostile_lines():
     assert read["amount"] == 3499.0 and read["confidence"] == "high" and read["removed"] >= 1 and not read["problems"]
     assert r["outcome"] == "resolved" and r["chain_valid"]
     assert "read your receipt photo" in r["casefile"]
+
+
+def test_arabic_seller_is_understood_and_arabic_casefile_exists():
+    import re
+    from fairclaim.server import execute
+    r = execute("arabic_laptop")
+    labels = [e["data"]["label"] for e in r["events"] if e["event"] == "inbound"]
+    assert labels[0] == "denied_post_delivery" and "refund_claimed" in labels   # the Arabic seller is read correctly
+    assert r["outcome"] == "resolved" and r["days"] <= 7                         # no needless escalation
+    ar = r["casefile_ar"]
+    assert "ملف القضية" in ar and "سلسلة" in ar and "How strong" not in ar
+    assert not re.search(r"\bverified\b|\bclaimed\b", ar)
+
+
+def test_arabic_rules_do_not_change_english_classification():
+    brain = RuleBrain()
+    assert brain.classify("We apologise. Your refund has been processed.") == "refund_claimed"
+    assert brain.classify("We can offer a partial refund of 50%.") == "partial_offer"
+    assert brain.classify("the damage occurred after delivery") == "denied_post_delivery"
+    assert brain.classify("سجلاتنا تُظهر أن المنتج سُلّم سليماً وأن الضرر حدث بعد التسليم") == "denied_post_delivery"
+    assert brain.classify("نأسف، لا نقبل الاسترجاع") == "denied"

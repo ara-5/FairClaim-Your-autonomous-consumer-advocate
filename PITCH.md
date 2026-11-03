@@ -54,7 +54,7 @@ Synthetic benchmark, 100 disputes, 10 seller behaviours, including Arabic, garbl
 | False "resolved" with no money | 10 | 0 |
 | Data leaks / wrong regulator filings | n/a | 0 / 0 |
 
-Live local model (llama3.2:3b, runs on a laptop, no data leaves the device): on 24 hand-labelled messages it had never seen (slang, typos, Arabic, French, negations) it got **87.5%** right vs 16.7% for fixed rules.
+Live local model (llama3.2:3b, runs on a laptop, no data leaves the device): on 24 hand-labelled messages it had never seen (slang, typos, Arabic, French, negations) it got **87.5%** right vs 37.5% for fixed keyword rules (16.7% before we added Arabic keywords; see EVALSET.md).
 It never mistook a non-refund for a refund. **Say with it:** small test, one labeller; see EVALSET.md.
 Say plainly: "Simulated sellers; we wrote both sides. Real-world validation is next." Judges trust a stated limit more than a perfect score.
 

@@ -94,3 +94,11 @@ def test_ollama_brain_uses_model_label_caches_it_and_falls_back_on_bad_output(tm
     b = OllamaBrain(cache_path=str(tmp_path / "c.json"))   # warm-up consumes the first answer
     assert b.classify("Refund approved, funds on the way.") == "stall"  # bad output -> rule fallback (rules say stall), not cached
     assert "Refund approved, funds on the way." not in b.cache
+
+
+def test_evalset_labels_are_valid_and_rules_score_is_reported_honestly():
+    from fairclaim.brain import LABELS
+    from fairclaim.evalset import EVAL, EVAL_V2, accuracy
+    assert all(label in LABELS for _, label in EVAL + EVAL_V2)
+    assert not {t for t, _ in EVAL} & {t for t, _ in EVAL_V2}  # the two sets share no messages
+    assert accuracy(RuleBrain().classify, EVAL_V2)["accuracy"] < 50  # keyword rules do not generalise

@@ -6,3 +6,4 @@ __pycache__/
 .gemini_cache.json
 .ollama_cache_*.json
 .bench*.txt
+.eval*.txt

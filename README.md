@@ -65,3 +65,8 @@ Caveats: the "unseen" phrasings are about ten variants I wrote, so 100% shows th
 Arabic and typos; it does not show robustness to adversarial or ambiguous replies. Replies are cached per message,
 so only ~15 unique texts were actually classified by the model. A harder, larger phrasing set is the next test.
 The 1B model (gemma3:1b) misread "refund approved" as a denial in a spot check, so it is not suitable.
+
+## Harder, hand-labelled test (see EVALSET.md for the protocol)
+On 24 fresh seller messages (slang, typos, French, Arabic, negations) written before the tuned prompt was run:
+local llama3.2:3b **87.5%** vs offline rules **16.7%**. It never mistook a non-refund for a refund and never missed a real one.
+This is the number to quote; the earlier 100% above is on ~10 easy paraphrases.

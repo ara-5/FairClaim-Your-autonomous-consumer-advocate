@@ -19,8 +19,8 @@ Cut candidates if you run over: the hidden-instructions segment (keep the red-te
 Do not add: market-size claims, "AI-powered" slogans, or any number you have not measured.
 
 ## If you have the live-model result
-Replace the 1:45-1:55 line with: "On seller replies it had never seen, a small model running on my own laptop got every one of 100 test cases right, against 63% for fixed rules. Nothing leaves the device."
-This number is measured (README, "Live-model result"). Keep the "100 simulated cases" caveat in the voiceover or on a caption.
+Replace the 1:45-1:55 line with: "On seller messages it had never seen, in slang, Arabic and French, a small model on my own laptop got 21 of 24 right, and never mistook a refusal for a refund. Fixed rules got 4. Nothing leaves the device."
+Measured: EVALSET.md. Put "24 test messages" on a caption.
 
 ## Recording checklist
 - [ ] Replay mode on, internet off, no notifications.

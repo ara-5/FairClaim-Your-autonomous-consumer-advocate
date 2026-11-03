@@ -34,7 +34,12 @@ def demo() -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "demo"
-    if cmd == "record":
+    if cmd == "evalset":
+        from .brain import RuleBrain
+        from .evalset import EVAL, EVAL_V2, accuracy, format_result
+        brain = make_brain() if "--live" in sys.argv else RuleBrain()
+        print(format_result(getattr(brain, "label", type(brain).__name__), accuracy(brain.classify, EVAL_V2 if '--v2' in sys.argv else EVAL)))
+    elif cmd == "record":
         from .server import record_all
         print(f"recorded {record_all()} scenarios to ./recordings (serve with FAIRCLAIM_REPLAY=1)")
     elif cmd == "redteam":

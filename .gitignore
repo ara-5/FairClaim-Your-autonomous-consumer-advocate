@@ -8,3 +8,4 @@ __pycache__/
 .bench*.txt
 .eval*.txt
 study_results/
+outbox/

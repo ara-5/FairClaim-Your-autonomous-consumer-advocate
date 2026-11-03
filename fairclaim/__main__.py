@@ -51,6 +51,16 @@ if __name__ == "__main__":
         print(f'brain: {getattr(brain, "label", type(brain).__name__) if brain else "RuleBrain"}')
         seed = int(sys.argv[sys.argv.index('--seed') + 1]) if '--seed' in sys.argv else 7
         print(report(n, seed=seed, unseen='--unseen' in sys.argv, brain=brain))
+    elif cmd == "inbox":
+        from .audit import AuditLog
+        from .mailbox import from_env, scan_inbox
+        emails, today = from_env()
+        audit = AuditLog()
+        rep = scan_inbox(emails, audit, today)
+        print(f"read {rep.scanned} emails (read-only). hidden instructions removed from {len(rep.flagged_senders)} of them.")
+        for sender in rep.flagged_senders:
+            print("  flagged sender:", sender)
+        print("audit chain valid:", audit.verify())
     elif cmd == "study-report":
         from .study import report as sr
         print(sr())

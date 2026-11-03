@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import re
 
 from .audit import AuditLog
 
@@ -62,6 +63,11 @@ def build_markdown(audit: AuditLog, case, outcome: str, route: str) -> str:
     return "\n".join(L)
 
 
+def _inline(text: str) -> str:
+    """Escape, drop bold markers, and render `code` spans."""
+    return re.sub(r"`([^`]+)`", r"<code></code>", html.escape(text).replace("**", ""))
+
+
 def to_html(markdown: str) -> str:
     """Minimal printable page (use the browser's Print > Save as PDF)."""
     out, in_table = [], False
@@ -84,11 +90,11 @@ def to_html(markdown: str) -> str:
         elif line.startswith("## "):
             out.append(f"<h2>{html.escape(line[3:])}</h2>")
         elif line.startswith("- "):
-            out.append(f"<li>{html.escape(line[2:]).replace('**', '')}</li>")
+            out.append(f"<li>{_inline(line[2:])}</li>")
         elif line.strip():
-            out.append(f"<p>{html.escape(line).replace('**', '')}</p>")
+            out.append(f"<p>{_inline(line)}</p>")
     if in_table:
         out.append("</table>")
     style = ("body{font:14px/1.5 system-ui;max-width:820px;margin:30px auto;padding:0 20px}table{border-collapse:collapse;width:100%}"
-             "td,th{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}li{margin:4px 0}")
+             "td,th{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}li{margin:4px 0}code{font:12px ui-monospace,monospace;background:#f2f2f2;padding:1px 4px;border-radius:4px;word-break:break-all}")
     return f"<!doctype html><meta charset=utf-8><title>Case file</title><style>{style}</style>" + "\n".join(out)

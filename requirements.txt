@@ -1,0 +1,4 @@
+fastapi>=0.110
+uvicorn>=0.29
+pytest>=8
+# optional live brains: anthropic (ClaudeBrain). GeminiBrain and OllamaBrain use only the standard library.

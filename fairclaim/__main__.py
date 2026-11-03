@@ -51,6 +51,9 @@ if __name__ == "__main__":
         print(f'brain: {getattr(brain, "label", type(brain).__name__) if brain else "RuleBrain"}')
         seed = int(sys.argv[sys.argv.index('--seed') + 1]) if '--seed' in sys.argv else 7
         print(report(n, seed=seed, unseen='--unseen' in sys.argv, brain=brain))
+    elif cmd == "stagecheck":
+        from .stagecheck import run as stage
+        sys.exit(stage())
     elif cmd == "inbox":
         from .audit import AuditLog
         from .mailbox import from_env, scan_inbox

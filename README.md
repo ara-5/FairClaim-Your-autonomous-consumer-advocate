@@ -8,7 +8,7 @@ A personal consumer-advocate agent. You tell it one sentence. It owns the disput
 
 *Built for the Dubai Chamber of Digital Economy AI Agents Championship · Best Personal AI Agent*
 
-[![tests](https://img.shields.io/badge/tests-39%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F31%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
+[![tests](https://img.shields.io/badge/tests-50%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F31%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
 
 [![FairClaim demo: click for the full 90-second video](docs/demo.gif)](docs/demo.mp4)
 
@@ -82,6 +82,31 @@ The whole UI flips, and every message drafted to the seller is in Arabic, throug
 
 **5 · A case file you can hand to a regulator.** Timeline, how well each fact is supported, which protections fired, every approval, and a tamper-evident hash. [See the full page](docs/05-case-file.png).
 
+## New: it reads receipts, tells you your odds, and can watch a real inbox
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Receipt photos, read offline.** The Windows built-in OCR reads the photo; the parser repairs OCR digit mix-ups and
+only calls the total *verified* when it equals subtotal + VAT. Text printed on the receipt is untrusted: hidden orders on it are removed.<br><br>
+<img src="docs/06-receipt-read.png" alt="Receipt photo read, cross-checked, hidden instructions removed">
+
+</td>
+<td width="50%" valign="top">
+
+**An honest case-strength report.** Strong, moderate or weak, why, and what would make it stronger. Shown in the timeline
+(English and Arabic) and in the case file. A transparent checklist, not a prediction.<br><br>
+<img src="docs/07-case-strength.png" alt="Case strength: weak, with next steps">
+
+</td>
+</tr>
+</table>
+
+- **Real inbox, read-only.** `python -m fairclaim inbox` reads a throwaway mailbox over IMAP (read-only, `BODY.PEEK`, hidden HTML dropped) and reports hidden instructions it found. Approved messages are queued as `.eml` files; sending is opt-in and only to the one seller address you typed. See [MAILBOX.md](MAILBOX.md). *Not yet run against a live server; covered by fake-server tests.*
+- **Test the approval screen on people.** [`/study`](STUDY.md) is a 5-minute A/B study (20 messages, with and without risk flags) and `python -m fairclaim study-report` prints catch rates with confidence intervals. *No participants yet: this is the tool, not a result.*
+- **Stage-ready.** `python -m fairclaim stagecheck` runs every scenario live, compares with the recordings, and (with `BRAIN=ollama`) times the local model's cold start and latency. It ends with GO / NO-GO.
+
 ## Why it is trustworthy
 
 Four independent layers, none of which depends on the language model behaving:
@@ -111,6 +136,8 @@ Our first run let 9 of 30 through. We fixed the gaps and re-ran; both runs are i
 - **Proactive:** watches a (simulated) bank feed and inbox. Spots a double charge, or a damaged delivery with 3 days left to return, and ignores a phishing email. It only *suggests*; you decide. Bank data is trusted, email is not.
 - **Yours:** standing preferences (tone, smallest partial refund you would accept, how fast to escalate) and per-seller memory you can read and delete.
 - **Honest:** every fact is labelled verified, claimed or uncertain. It will say "you cannot win this" instead of pretending.
+- **Honest about its odds:** a transparent case-strength report (strong / moderate / weak, with reasons and what would strengthen it) so a "no" is as clear as a "yes".
+- **Reads your paperwork:** receipt photos are read offline; a real, read-only mailbox can be scanned for hidden instructions.
 - **Private:** an outbound gate keeps your profile data inside the agent. Storage is local JSON. Nothing is sent without your approval, and it never moves money.
 
 ## Arabic and English
@@ -149,11 +176,14 @@ Small test, one labeller: see [EVALSET.md](EVALSET.md) for the protocol and what
 pip install -r requirements.txt
 python -m fairclaim demo                       # the laptop case in your terminal
 python -m uvicorn fairclaim.server:app         # UI at http://127.0.0.1:8000
-python -m pytest -q                            # 39 tests
+python -m pytest -q                            # 50 tests
 python -m fairclaim redteam                    # the attack matrix above
 python -m fairclaim bench 100                  # 100 synthetic disputes vs a one-shot baseline
 python -m fairclaim bench 100 --seed 3 --unseen   # held-out seller phrasing, any seed
 python -m fairclaim evalset --v2               # the hand-labelled messages
+python -m fairclaim stagecheck                 # preflight before a live demo (BRAIN=ollama to test the local model)
+python -m fairclaim study-report               # results of the approval-screen study (/study page)
+python -m fairclaim inbox                      # scan a throwaway mailbox (see MAILBOX.md)
 ```
 
 **Stage mode** (no model, no network, cannot fail mid-demo):
@@ -189,6 +219,10 @@ fairclaim/
   preferences.py  standing preferences and per-seller memory (plain JSON, forget() deletes it)
   proactive.py    bank-feed + inbox watcher that only suggests
   casefile.py     exportable case file
+  strength.py     transparent case-strength checklist
+  receipt.py      offline receipt-photo reader (ocr_win.ps1 = Windows OCR)
+  mailbox.py      read-only IMAP adapter, gated outbox, guarded SMTP
+  study.py        approval-screen A/B study;  stagecheck.py  live-demo preflight
   redteam.py      31 attacks x defence-layer ablation
   sim.py          seller personas, bank ledger, regulator portal, simulated user
   cases.py        synthetic dispute generator;  benchmark.py scorer;  evalset.py hand-labelled tests
@@ -202,7 +236,10 @@ Also in the repo: [PITCH.md](PITCH.md) and the 12-slide [deck](deck/FairClaim_pi
 We would rather you hear these from us:
 
 - **Synthetic world.** Sellers, bank and regulator are simulated by the same author as the agent. No real merchant or bank has been contacted.
-- **No real-user testing yet.** The approval-screen protection depends on people heeding warnings, which is unmeasured.
+- **No real-user testing yet.** The approval-screen protection depends on people heeding warnings. The study tool exists ([STUDY.md](STUDY.md)); no one has taken it yet.
+- **Receipt OCR is Windows-only** (it uses the built-in engine) and was tried on generated sample receipts, not messy real photos. Unclear reads are marked "check", never trusted.
+- **The inbox adapter has not touched a live mailbox.** Tests use fake IMAP/SMTP servers.
+- **Case strength is a checklist with judgment-call weights**, not fitted to real outcomes.
 - **Small, single-labeller language test.** 24 messages, labelled by one person.
 - **Routing rules come from secondary notes** and must be verified against the official Dubai Consumer Rights and sector-regulator sites before any real use.
 - **Competitor comparison is a first-pass review**, not a finished one ([COMPETITORS.md](COMPETITORS.md) lists what to verify).

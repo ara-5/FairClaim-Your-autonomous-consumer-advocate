@@ -36,7 +36,8 @@ for the unboxing video, rebuts, and the refund is verified in the bank ledger on
 ## 6. It is a *personal* agent
 - **Proactive:** spots a double charge and a damaged delivery with 3 days left to return, and ignores a phishing email. It only suggests; you decide.
 - **Yours:** standing preferences (tone, smallest partial refund you'd accept, how fast to escalate) and per-seller memory you can delete.
-- **Honest:** every fact is labelled verified, claimed or uncertain. It will say "you can't win this" instead of pretending.
+- **Honest:** every fact is labelled verified, claimed or uncertain. A case-strength report says "you probably can't win this", with reasons and what would help.
+- **Reads your paperwork:** receipt photos are read offline and cross-checked (subtotal + VAT = total); hidden orders printed on a receipt are removed.
 
 ## 7. The trust layer (the differentiator)
 Four independent layers: injection sanitiser, outbound data gate, ledger-verified closing, risk-flagging approval screen.
@@ -70,7 +71,7 @@ Never moves money. Every message needs approval; risky wording needs a second co
 Not legal advice; no outcome guarantees (the DoNotPay FTC order is the lesson: never overclaim).
 
 ## 11. Roadmap to the Grand Final
-Jan: submission. Feb-Mar: live model, receipt and photo reading, Arabic. Apr: real mailbox sandbox, user testing. May: live on stage.
+Jan: submission (receipt reading, Arabic and case-strength already in the prototype). Feb-Mar: live local model on stage, native-speaker Arabic review. Apr: live mailbox test, approval-screen study with real people, outside red-team. May: live on stage.
 Ask: mentorship on regulator access in the UAE, and introductions to a marketplace or bank for a pilot.
 
 ## 12. Close

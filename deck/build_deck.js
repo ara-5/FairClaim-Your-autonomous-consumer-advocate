@@ -147,7 +147,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
   const cards = [
     ["Proactive", "Spots a double charge, or a damaged delivery with 3 days left to return. It suggests; you decide."],
     ["Yours", "Standing preferences: tone, the smallest partial refund you accept, how fast to escalate. Remembers sellers; you can delete it."],
-    ["Honest", "Every fact is labelled verified, claimed or uncertain. It says \"you cannot win this\" instead of pretending."],
+    ["Honest", "Every fact is labelled verified, claimed or uncertain. A case-strength report says \"you probably cannot win this\", and why."],
   ];
   const cw = 2.8, gap = 0.3;
   cards.forEach(([h, b], i) => {
@@ -247,8 +247,8 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Roadmap to the Final", { placeholder: "title" });
-  const ms = [["Jan", "Submit prototype, deck and demo video"], ["Feb\u2013Mar", "Receipt and photo reading, Arabic, harder test sets"],
-              ["Apr", "Real test mailbox, user testing, outside red-team"], ["May", "Live on stage at the Grand Final"]];
+  const ms = [["Jan", "Submit prototype, deck and demo video"], ["Feb\u2013Mar", "Live local model on stage, native-speaker Arabic review, harder test sets"],
+              ["Apr", "Live mailbox test, approval-screen study with real people, outside red-team"], ["May", "Live on stage at the Grand Final"]];
   const w = 9 / 4;
   ms.forEach(([m, t], i) => {
     const x = 0.5 + i * w;

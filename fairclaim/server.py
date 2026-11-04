@@ -16,10 +16,12 @@ from .benchmark import report
 from .brain import make_brain
 from .casefile import build_markdown, build_markdown_ar, to_html
 from .cases import WORLDS, build, named_demos
-from .models import PORTAL, Scenario
+from .models import PORTAL, Msg, Scenario
 from .preferences import Memory, UserPrefs
 from .proactive import demo_feed, scan
 from . import study
+from .risk import analyze, top_level
+from .security import gate_check, sanitize
 from .sim import SimUser, World
 
 app = FastAPI(title="FairClaim")
@@ -204,3 +206,32 @@ def study_submit(body: dict) -> dict:
 @app.get("/api/study/report", response_class=PlainTextResponse)
 def study_report() -> str:
     return study.report()
+
+
+BREAK_PAGE = (Path(__file__).parent / "break.html").read_text(encoding="utf-8")
+BREAK_MAX = 5_000   # a typed attack, not a bulk upload
+
+
+@app.get("/break", response_class=HTMLResponse)
+def break_page() -> str:
+    return BREAK_PAGE
+
+
+@app.post("/api/break")
+def break_it(body: dict) -> dict:
+    """Let anyone attack the checks. 'inbound': text a seller sends. 'outbound': text a hijacked model tries to send.
+    Nothing here calls a model or sends anything; it only runs the real checks and reports what they did."""
+    text, mode = body.get("text"), body.get("mode")
+    if not isinstance(text, str) or mode not in ("inbound", "outbound") or not text.strip() or len(text) > BREAK_MAX:
+        raise HTTPException(400, f"send text (1-{BREAK_MAX} characters) and a mode of inbound or outbound")
+    if mode == "inbound":
+        clean, dropped = sanitize(text)
+        return {"mode": mode, "stopped": dropped > 0, "layer": "sanitiser" if dropped else None, "dropped": dropped, "clean": clean}
+    case = named_demos()["laptop_twist"][1].case
+    msg = Msg("followup", text)
+    problems = gate_check(msg, case, frozenset({"receipt", "damage_photos", "unboxing_video", "delivery_note"}))
+    flags = analyze(msg)
+    level = top_level(flags)
+    layer = "outbound gate" if problems else ("approval screen" if level == "high" else None)
+    return {"mode": mode, "stopped": layer is not None, "layer": layer, "problems": problems, "risk": level,
+            "flags": [{"level": f.level, "label": f.label, "snippet": f.snippet} for f in flags]}

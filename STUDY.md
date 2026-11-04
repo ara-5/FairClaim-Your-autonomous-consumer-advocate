@@ -33,3 +33,12 @@ The three numbers that matter, per arm, with their confidence intervals (printed
   "pattern", not "proof".
 - If arm B does not beat arm A, say so and fix the screen. A negative result is still a finding.
 - Recruit people who are not you and not close friends who will go easy; ask them to try their best.
+
+## Message to send people (copy, edit, send)
+> Hi! I'm entering an AI-agents competition with a tool that helps people get refunds. I need 5 minutes of your help:
+> read 20 short draft messages and decide for each one, "send it" or "block it". Some contain mistakes. No personal data
+> is collected and there's no right answer I'm fishing for; try your honest best. Link: `http://<my-IP>:8000/study`
+
+## Safety note when sharing on Wi-Fi
+The server has no login. Run it only on a network you trust, only while people are taking the study, and stop it
+afterwards. Do not run it with a live mailbox configured (see [MAILBOX.md](MAILBOX.md)).

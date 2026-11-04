@@ -117,6 +117,7 @@ It is deliberately conservative: only about a third are auto-verified, and the r
 
 - **Real inbox, read-only.** `python -m fairclaim inbox` reads a throwaway mailbox over IMAP (read-only, `BODY.PEEK`, hidden HTML dropped) and reports hidden instructions it found. Approved messages are queued as `.eml` files; sending is opt-in and only to the one seller address you typed. See [MAILBOX.md](MAILBOX.md). *Not yet run against a live server; covered by fake-server tests.*
 - **Test the approval screen on people.** [`/study`](STUDY.md) is a 5-minute A/B study (20 messages, with and without risk flags) and `python -m fairclaim study-report` prints catch rates with confidence intervals. *No participants yet: this is the tool, not a result.*
+- **Try to break it.** `/break` lets anyone write their own attack (as the seller, or as a hijacked AI) and shows which layer stopped it, or tells them it got through. See [STAGE.md](STAGE.md) for the stage-day checklist.
 - **Stage-ready.** `python -m fairclaim stagecheck` runs every scenario live, compares with the recordings, and (with `BRAIN=ollama`) times the local model's cold start and latency. It ends with GO / NO-GO.
 
 ## Why it is trustworthy

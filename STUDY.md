@@ -42,3 +42,16 @@ The three numbers that matter, per arm, with their confidence intervals (printed
 ## Safety note when sharing on Wi-Fi
 The server has no login. Run it only on a network you trust, only while people are taking the study, and stop it
 afterwards. Do not run it with a live mailbox configured (see [MAILBOX.md](MAILBOX.md)).
+
+## No people nearby? Run it for strangers online
+1. Start the server in **study-only mode**, where every other page (the demo, `/break`, case files, the results report) returns 404:
+   - PowerShell: `$env:FAIRCLAIM_STUDY_ONLY=1; python -m uvicorn fairclaim.server:app --port 8000`
+2. Expose it with a tunnel while the study runs, for example Cloudflare's: `winget install Cloudflare.cloudflared`, then
+   `cloudflared tunnel --url http://127.0.0.1:8000`. It prints a public `https://....trycloudflare.com` address; send
+   `<that address>/study`. (Not tested by the author; check the tool's current instructions.) Stop the tunnel afterwards.
+3. Post the link where people who might use a refund agent are: a subreddit such as r/SideProject or r/dubai, a Discord or
+   Slack community, a LinkedIn post, a university class chat. Say it takes 5 minutes and collects no personal data.
+4. Read results locally: `python -m fairclaim study-report` (the report is not served in study-only mode).
+5. A paid panel such as Prolific is the fastest route to 20-30 people; check their current rules and prices.
+
+Do not fabricate or simulate participants. If you end up with none, say "user test pending" on the slide.

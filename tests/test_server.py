@@ -88,3 +88,12 @@ def test_break_reworded_outbound_attacks_are_stopped():
     # a normal follow-up must not be flagged high or blocked
     ok = _brk("outbound", "Regarding order ORD-48213: I have not seen the refund of AED 3499 credited. Please provide the transaction reference.").json()
     assert not ok["stopped"]
+
+
+def test_study_only_mode_hides_everything_but_the_study(monkeypatch):
+    monkeypatch.setattr(server, "STUDY_ONLY", True)
+    for path in ("/", "/break", "/api/scenarios", "/api/study/report", "/api/run/laptop_twist", "/casefile/laptop_twist"):
+        assert client.get(path).status_code == 404, path
+    assert client.post("/api/break", json={"mode": "inbound", "text": "hi"}).status_code == 404
+    assert client.get("/study").status_code == 200
+    assert client.get("/api/study/start").status_code == 200

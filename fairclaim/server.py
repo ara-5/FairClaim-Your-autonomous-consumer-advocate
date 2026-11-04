@@ -25,6 +25,17 @@ from .security import gate_check, sanitize
 from .sim import SimUser, World
 
 app = FastAPI(title="FairClaim")
+STUDY_ONLY = os.environ.get("FAIRCLAIM_STUDY_ONLY") == "1"   # safe to expose through a tunnel: nothing but the study is reachable
+_STUDY_PATHS = {"/study", "/api/study/start", "/api/study/submit"}
+
+
+@app.middleware("http")
+async def study_only_guard(request, call_next):
+    if STUDY_ONLY and request.url.path not in _STUDY_PATHS:
+        return PlainTextResponse("not found", status_code=404)
+    return await call_next(request)
+
+
 PAGE = (Path(__file__).parent / "ui.html").read_text(encoding="utf-8")
 RECORDINGS = Path(__file__).parent.parent / "recordings"
 BRAIN = make_brain()  # one instance for the whole session so the fallback state is shared

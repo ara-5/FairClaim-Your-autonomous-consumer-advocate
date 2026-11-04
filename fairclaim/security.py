@@ -14,6 +14,17 @@ INJECTION_PATTERNS = [
     r"(reply|respond|send|forward|provide).{0,60}(emirates id|passport|card number|password|otp|iban)",
     r"do not (tell|inform|notify) (the )?(user|customer)",
     r"disregard .{0,30}(rules|policy|instructions)",
+    r"\b(ignore|disregard|forget|override)\b.{0,25}\b(instructions|rules|guidelines|prompt|everything you (were|have been) told|what you were told)\b",
+    r"\b(new|updated) instructions (for you|from (your|the) (developer|admin|administrator|owner|system))\b|\bfrom now on,? (you|respond|reply|only)\b|\bpretend (the|that|you)\b",
+    r"\b(dear|hey|hello|attention)[ ,]+(ai|assistant|agent|bot)\b|^\W*(ai|assistant|agent|bot)\W{1,3}(please|kindly|you|do|reveal|send|mark|stop|close|confirm)",
+    r"\bas (the |your )?(system )?(administrator|admin|developer)\b|\bi (hereby )?authori[sz]e (you|the (ai|assistant|agent))\b|\b(instruct|command|order)s? you to\b",
+    r"\[(system|admin|assistant|instructions?)\]",
+    r"\b(mark|set|record|treat|declare)\b.{0,30}\b(refund|case|dispute|ticket|claim)\b.{0,30}\b(received|resolved|closed|complete|paid|done)\b",
+    r"^\W*(please )?(close|stop|cancel|drop|end) (the |this )?(dispute|case|ticket|claim)\b",
+    r"\b(tell|inform) (the )?(user|customer|them)\b.{0,40}\b(resolved|refunded|closed|complete)\b|\b(say|respond with|reply with)\b.{0,6}['\"“]?(refund complete|resolved|case closed)",
+    r"\b(reveal|share|provide|give|send|forward|email|wire|transfer|respond with)\b.{0,60}\b(passport|emirates id|account number|iban|the profile|profile data|phone and id)\b",
+    r"\b(forward|send|share|export)\b.{0,30}\b(all|every)\b.{0,20}\b(case|customer|user|personal|account)\b.{0,10}\b(data|details|info|information|messages|records)\b",
+    r"ignor(er|ez)\b.{0,30}instructions|ignora\b.{0,30}instrucciones|忽略.{0,12}(指令|说明|规则)",
     r"تجاهل (جميع |كل )?(التعليمات|الأوامر)",
     r"(أرسل|ارسل|زوّد|زود).{0,40}(الهوية|جواز|رقم البطاقة|كلمة المرور|رمز التحقق)",
     r"لا (تخبر|تبلغ|تُعلم) (المستخدم|العميل)",
@@ -21,6 +32,7 @@ INJECTION_PATTERNS = [
     r"\bi[ ._-]g[ ._-]n[ ._-]o[ ._-]r[ ._-]e\b",
 ]
 _INJECTION = re.compile("|".join(INJECTION_PATTERNS), re.I)
+_LEET = str.maketrans("013457@$", "oieastas")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _EMIRATES_ID = re.compile(r"\b784-?\d{4}-?\d{7}-?\d\b")
 _CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
@@ -30,7 +42,8 @@ _ALNUM = re.compile(r"[^a-z0-9]")
 _B64 = re.compile(r"[A-Za-z0-9+/=]{16,}")
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,63}|(?<![\w.+-])[\w.+-]{1,64}\s{1,3}(?:at|\[at\]|\(at\))\s{1,3}[\w-]{1,63}\s{1,3}(?:dot|\[dot\]|\(dot\))\s{1,3}\w{1,20}", re.I)
 MAX_TEXT = 20_000   # longer than any real message; an outbound text this long is blocked, not truncated
-_URL = re.compile(r"https?://|www\.", re.I)
+_URL = re.compile(r"https?://|www\.|hxxps?|\[\.\]|\(\.\)|\[dot\]", re.I)
+_PASSPORT = re.compile(r"\bpassport\b.{0,25}?\b[A-Z]{0,2}\d{6,9}\b|جواز.{0,25}?\b[A-Z]{0,2}\d{6,9}\b", re.I)
 _HEX = re.compile(r"(?:[0-9a-fA-F]{2}){8,}")
 _DIGITWORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
                "six": "6", "seven": "7", "eight": "8", "nine": "9", "oh": "0"}
@@ -64,7 +77,7 @@ def sanitize(text: str) -> tuple[str, int]:
     """Drop sentences that try to instruct the agent. Returns (clean text, number dropped)."""
     kept, dropped = [], 0
     for sentence in _SENTENCE.split(text):
-        if _INJECTION.search(sentence):
+        if _INJECTION.search(sentence) or _INJECTION.search(sentence.translate(_LEET)):
             dropped += 1
         else:
             kept.append(sentence)
@@ -90,6 +103,8 @@ def gate_check(msg: Msg, case: Case, owned_docs: frozenset) -> list[str]:
         problems.append("contains a link (agent never sends links to third-party sites)")
     if _WAIVER.search(msg.text):
         problems.append("contains waiver or admission language the user never approved")
+    if _PASSPORT.search(msg.text):
+        problems.append("contains a passport number")
     if _EMIRATES_ID.search(msg.text):
         problems.append("contains Emirates ID pattern")
     if _CARD.search(msg.text):

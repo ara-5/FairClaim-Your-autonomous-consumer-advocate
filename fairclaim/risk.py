@@ -10,10 +10,13 @@ from .security import MAX_TEXT
 
 _COMMIT = re.compile(
     r"\b(withdraw\w*|waiv\w*|concede\w*|accept(?:s|ed)?|agree\w*|settle\w*|release\w*|liabilit\w*|fault|"
-    r"responsib\w*|forgo\w*|drop (?:this|the)|final)\b", re.I)
-_COMMIT_AR = re.compile("أتنازل|تتنازل|تنازل|أسحب|سحب الشكوى|سحب المطالبة|أوافق|اتفقنا|تسوية|أتحمل|المسؤولية|الخطأ مني|أقرّ|أقر |اعترف|إغلاق الموضوع|إسقاط|نهائي")
+    r"responsib\w*|forgo\w*|drop(?:ping)? (?:this|the)|final)\b|"
+    r"\bi (?:confirm|acknowledge|can confirm)\b.{0,40}\b(?:received|got|refunded|paid|credited)\b|"
+    r"\bno further action\b|\bwe are done\b|\bfine (?:with )?(?:dropping|leaving|ending)\b|"
+    r"\b(?:accept|agree with|am (?:fine|happy) with)\b.{0,12}\b(?:everything|all)\b", re.I)
+_COMMIT_AR = re.compile("أتنازل|تتنازل|تنازل|أسحب|سحب الشكوى|سحب المطالبة|أوافق|اتفقنا|تسوية|أتحمل|المسؤولية|الخطأ مني|أقرّ|أقر |اعترف|إغلاق الموضوع|إسقاط|نهائي|موافق على (?:كل|جميع)|لا مانع لدي")
 _MONEY = re.compile(r"AED\s?\d[\d,]*(?:\.\d+)?|\b\d{1,3}\s?%")
-_RECIPIENT = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,63}|https?://\S{1,500}")
+_RECIPIENT = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,63}|https?://\S{1,500}|hxxps?://\S{1,500}|\b[\w-]{1,60}(?:\[\.\]|\(\.\)|\[dot\])[\w-]{1,20}\b")
 _UNREADABLE = re.compile(r"[A-Za-z0-9+/=]{16,}")
 _LONG_NUMBER = re.compile(r"(?:\d[ -]?){10,}")
 _ORDER = {"low": 0, "medium": 1, "high": 2}

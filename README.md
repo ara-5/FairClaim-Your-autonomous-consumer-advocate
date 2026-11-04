@@ -241,7 +241,7 @@ fairclaim/
   server.py + ui.html   FastAPI demo and the bilingual step-through UI
 ```
 
-Also in the repo: [PITCH.md](PITCH.md) and the 12-slide [deck](deck/FairClaim_pitch.pptx) (rebuild: `cd deck && npm install && node build_deck.js`; it needs the pptx skill's `apply_theme.js`, so set `APPLY_THEME_JS` to it and `NODE_PATH` to `deck/node_modules`), [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [COMPETITORS.md](COMPETITORS.md).
+Also in the repo: [PITCH.md](PITCH.md) and the 13-slide [deck](deck/FairClaim_pitch.pptx) (rebuild: `cd deck && npm install && node build_deck.js`; it needs the pptx skill's `apply_theme.js`, so set `APPLY_THEME_JS` to it and `NODE_PATH` to `deck/node_modules`), [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [COMPETITORS.md](COMPETITORS.md).
 
 ## Honest limits
 

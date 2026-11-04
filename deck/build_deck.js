@@ -191,6 +191,31 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
   note(s, "Source: REDTEAM.md. The compromised model obeys any injected instruction, so this tests the defence layers, not a real LLM. Be upfront that I wrote both attacks and defences; invite an outside red-teamer. TODO: user test of the approval screen (3-5 people).");
 }
 
+// ---- 7b. threat model ----------------------------------------------------
+{
+  const s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("What we trust, and what we never do", { placeholder: "title" });
+  box(s, "Untrusted panel", { x: 0.5, y: 1.35, w: 4.3, h: 2.3, fill: { color: C.accent3 }, rectRadius: 0.1 });
+  s.addText([{ text: "Untrusted: treated as data, never as orders", options: { bold: true, fontSize: 15, breakLine: true } },
+    { text: "Seller replies and emails", options: { bullet: true, fontSize: 13, breakLine: true } },
+    { text: "Receipt photos and the text read from them", options: { bullet: true, fontSize: 13, breakLine: true } },
+    { text: "Sender names, reply-to and any address inside a message", options: { bullet: true, fontSize: 13, breakLine: true } },
+    { text: "The AI model's own output", options: { bullet: true, fontSize: 13 } }],
+    { objectName: "Untrusted text", isTextBox: true, x: 0.7, y: 1.45, w: 3.9, h: 2.35, color: C.background1, valign: "top", margin: 0, paraSpaceAfter: 4 });
+  box(s, "Trusted panel", { x: 5.2, y: 1.35, w: 4.3, h: 2.3, fill: { color: C.accent5 }, rectRadius: 0.1 });
+  s.addText([{ text: "Trusted: only what is checked or confirmed", options: { bold: true, fontSize: 15, breakLine: true } },
+    { text: "The bank ledger (a credit is seen or it is not)", options: { bullet: true, fontSize: 13, breakLine: true } },
+    { text: "The user's explicit approval of each message", options: { bullet: true, fontSize: 13, breakLine: true } },
+    { text: "The user's own saved profile and preferences", options: { bullet: true, fontSize: 13, breakLine: true } },
+    { text: "Cross-checked figures (receipt total = items + VAT)", options: { bullet: true, fontSize: 13 } }],
+    { objectName: "Trusted text", isTextBox: true, x: 5.4, y: 1.45, w: 3.9, h: 2.35, color: C.background1, valign: "top", margin: 0, paraSpaceAfter: 4 });
+  s.addText("Never, even if told to: send ID or bank details · copy a third party · waive or admit anything · declare victory without the money · change anything in your inbox (it is read-only)",
+    { objectName: "Never list", isTextBox: true, x: 0.5, y: 4.1, w: 9, h: 0.6, fontSize: 14, bold: true, color: C.text1, margin: 0 });
+  s.addText("Limits: a determined human attacker, a bank-side fraud, or a user who ignores warnings are outside this model.",
+    { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.9, w: 8.6, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
+  note(s, "Threat model in one picture. Everything coming in is data; only the ledger, the user's approval and the user's own profile carry authority. Say the limits out loud: this is not protection against a determined human attacker or a bank-side fraud.");
+}
+
 // ---- 8. evidence ---------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });

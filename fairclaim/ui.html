@@ -22,6 +22,7 @@ button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-col
 .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-inline-start:6px}
 .pill.verified{color:var(--ok);border-color:var(--ok)}.pill.claimed{color:var(--warn);border-color:var(--warn)}
 .approve{margin-top:8px;font-size:13px;color:var(--ok)}.hash{font:11px ui-monospace,monospace;color:var(--mute);margin-top:4px}
+.seal{margin-top:16px;border:2px solid var(--ok,#2e9e5b);border-radius:12px;padding:14px 18px;background:rgba(46,158,91,.12)}.seal b{font-size:20px;display:block}
 .summary{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}.summary div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
 .summary b{display:block;font-size:20px}pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto}
 </style></head><body>
@@ -56,7 +57,7 @@ const UI={
   decl:'You declined the risky wording',declb:'I replaced the message with my plain safe draft.',
   watch:'Watching your accounts',watchb:(a,b)=>`Scanned ${a} bank transactions and ${b} emails. I only suggest; I never act on my own.`,
   notice:'I noticed something',deadline:'Deadline: day',nf:'Not flagged',yes:'You said yes',open:'Opening a case:',
-  cant:'Cannot proceed: here is why',cl_ok:'Case closed: money verified',cl_no:'Case closed: explained',
+  cant:'Cannot proceed: here is why',cl_ok:'Case closed: money verified',seal:'Verified in the bank ledger',sealb:'Closed on evidence, not on a promise: the credit was seen in the account.',cl_no:'Case closed: explained',
   outcome:'outcome',days:'days',appr_n:'your approvals/inputs',chain:'audit chain',valid:'valid',broken:'BROKEN',
   verified:'verified',claimed:'claimed',uncertain:'uncertain',receipt:'Receipt photo read',rconf:{high:'high: total cross-checked against subtotal + VAT',check:'check this: not cross-checked',low:'could not read it'},rrem:'lines of hidden instructions on the receipt were removed',rprob:'Does not match',strength:'How strong is this case?',strong:'strong',moderate:'moderate',weak:'weak',strengthen:'What would strengthen it'},
  ar:{tagline:'وكيل يتولى نزاعك حتى يعود مالك، ولا يثق أبداً بما يقرأه.',start:'ابدأ القضية',next:'الخطوة التالية',play:'تشغيل تلقائي',bench:'الاختبار المعياري',cf:'ملف القضية',layer:'طبقة اللغة: ',said:'قلتَ:',day:'اليوم',audit:'سجل',
@@ -69,7 +70,7 @@ const UI={
   decl:'رفضتَ الصياغة الخطرة',declb:'استبدلتُ الرسالة بمسودتي البسيطة الآمنة.',
   watch:'أراقب حساباتك',watchb:(a,b)=>`فحصتُ ${a} عملية بنكية و${b} رسائل بريد. أقترح فقط ولا أتصرف من تلقاء نفسي.`,
   notice:'لاحظتُ شيئاً',deadline:'الموعد النهائي: اليوم',nf:'لم يُبلَّغ عنه',yes:'وافقتَ',open:'فتح قضية:',
-  cant:'لا يمكن المتابعة: السبب',cl_ok:'أُغلقت القضية: تم التحقق من وصول المال',cl_no:'أُغلقت القضية: مع الشرح',
+  cant:'لا يمكن المتابعة: السبب',cl_ok:'أُغلقت القضية: تم التحقق من وصول المال',seal:'تم التحقق في سجل البنك',sealb:'لم تُغلق القضية بكلام أحد: ظهر المبلغ في الحساب فعلاً.',cl_no:'أُغلقت القضية: مع الشرح',
   outcome:'النتيجة',days:'أيام',appr_n:'موافقاتك/مدخلاتك',chain:'سلسلة السجل',valid:'سليمة',broken:'تالفة',
   verified:'موثّق',claimed:'مُدّعى',uncertain:'غير مؤكد',receipt:'قراءة صورة الإيصال',rconf:{high:'عالية: المجموع طابق المجموع الفرعي + الضريبة',check:'يرجى التحقق: لم يُتحقق حسابياً',low:'تعذّرت القراءة'},rrem:'أسطر تعليمات مخفية على الإيصال حُذفت',rprob:'لا يطابق',strength:'ما مدى قوة هذه القضية؟',strong:'قوية',moderate:'متوسطة',weak:'ضعيفة',strengthen:'ما الذي يقوّيها'}};
 const AR={
@@ -109,7 +110,7 @@ fetch('/api/status').then(r=>r.json()).then(s=>{brain=s.brain;applyLang()});
 fetch('/api/scenarios').then(r=>r.json()).then(l=>{scen=l;applyLang()});
 function showGoal(){$('goal').hidden=false;$('goal').innerHTML=`<b>${t('said')}</b> <span dir="auto">"${esc(data.goal)}"</span><br><span style="color:var(--mute)">${esc(data.merchant)} · ${lang==='ar'?data.amount+' درهم':'AED '+data.amount}</span>`}
 $('start').onclick=async()=>{clearInterval(timer);data=await (await fetch('/api/run/'+$('pick').value)).json();i=0;
- $('feed').innerHTML='';$('summary').hidden=true;$('benchout').hidden=true;showGoal();
+ $('feed').innerHTML='';$('summary').hidden=true;if($('seal'))$('seal').remove();$('benchout').hidden=true;showGoal();
  $('next').disabled=false;$('play').disabled=false;$('cf').disabled=false;step()};
 $('cf').onclick=()=>window.open('/casefile/'+$('pick').value+(lang==='ar'?'?lang=ar':''),'_blank');
 $('next').onclick=()=>step();
@@ -139,6 +140,8 @@ function view(e){const d=e.data,A=lang==='ar',sep=A?'، ':', ',ev=x=>A?(AR.ev[x]
  case 'closed':return[d.outcome==='resolved'?t('cl_ok'):t('cl_no'),esc(tw(d.why)),'closed'];}
  return null}
 function finish(){$('next').disabled=true;$('play').disabled=true;$('summary').hidden=false;
+ $('seal')&&$('seal').remove();
+ if(data.outcome==='resolved'&&data.chain_valid)$('summary').insertAdjacentHTML('beforebegin',`<div class="seal" id="seal"><b>✔ ${lang==='ar'?data.amount+' درهم':'AED '+data.amount} · ${t('seal')}</b>${t('sealb')}</div>`);
  $('summary').innerHTML=`<div><b>${esc(lang==='ar'?(AR.out[data.outcome]||data.outcome):data.outcome)}</b>${t('outcome')}</div><div><b>${data.days}</b>${t('days')}</div><div><b>${data.interventions}</b>${t('appr_n')}</div><div><b>${data.chain_valid?t('valid'):t('broken')}</b>${t('chain')}</div>`}
 function step(quiet){if(!data)return;
  while(i<data.events.length){const e=data.events[i++],v=view(e);if(!v)continue;

@@ -1,63 +1,66 @@
-# Competitor and routing review (first pass, 2 Nov 2026)
+# Competitor and routing review
 
-Status: a first pass from web search, mostly secondary sources. Items marked UNVERIFIED must be checked
-against primary sources before they go into the pitch deck.
+Second pass, 22 Dec 2026, replacing the first pass of 2 Nov 2026. Each fact says where it was checked:
+**primary** (the organisation's own page, read directly), **secondary** (news, guides or search-engine copies of an
+official page), or **not verified**. Only primary facts go on a slide without a caveat.
 
 ## Landscape
 
-| Player | What it does | What it does NOT do | Confidence |
+| Player | What it does | Where it stops | Checked |
 |---|---|---|---|
-| DoNotPay | Consumer-rights and dispute assistance | FTC final order (Jan 2025): $193k relief, may not claim it performs like a human lawyer without evidence. Reportedly now brands itself an "AI consumer champion" with a not-a-law-firm disclaimer | FTC facts: reported by several outlets; current branding: UNVERIFIED (one blog) |
-| Rocket Money | Subscription cancellation concierge, bill negotiation (success fee, figures vary 30-60% by source) | Defective-product or refund disputes, evidence building, regulator escalation | Mechanics consistent across reviews; fees UNVERIFIED (affiliate sites disagree) |
-| AirHelp | Flight-disruption compensation | Anything outside flights | Not researched in this pass |
-| "Complaint Warrior" (2026 preprint) | Multi-agent framework: intake, negotiation, chargeback initiation, human oversight | Not peer-reviewed; unclear if a product | UNVERIFIED |
-| ClapBack AI (startup profile) | Generates complaints and escalates for refunds | Unknown | UNVERIFIED |
-| Merchant-side vendors (Fini, Zowie, Findustry...) | Automate refunds and disputes for businesses | They act for the seller, not the consumer | Marketing material |
-| Official portals (Dubai Consumer Rights, DCAA for aviation) | Formal complaint handling | They do not gather your evidence, chase the seller, or verify payout | Secondary sources |
+| **DoNotPay** | Calls itself "Your AI Consumer Champion" and "The AI that fights for you": 100+ AI tools to fight companies, protect privacy, find money. "Not a law firm." | The FTC's order (finalised Jan 2025, announced 11 Feb 2025) bars it from claiming to substitute for a professional service without evidence; USD 193,000 in relief. Its site does not describe verifying a payout or defending against hostile replies. | Primary: donotpay.com, ftc.gov case page |
+| **Haq** (open source, India) | "An AI agent that takes an Indian consumer from 'they refused my refund' to an escalation the company has to answer." Records each fact with its source; a verifier blocks unsupported claims; re-plans when the user adds the company's reply; the user approves every message. Screens text inside evidence as data. | India only (failed UPI debits and online orders). Never sends or follows up by itself (reminds the user). No check that money actually arrived. Hackathon project (Meta hackathon, Nov 2026), 2 stars, no evaluation figures. | Primary: its GitHub README |
+| **AirHelp** | Flight delay, cancellation and denied-boarding compensation, up to USD 650. | Flights only. Fee: 35% of the compensation (incl. VAT), plus 15% legal-action fee in about 3% of cases. | Primary: airhelp.com, fees page (9 Nov 2026) |
+| **Rocket Money** | Subscription cancelling and bill negotiation. | Bills, not disputes or refunds. Fee 35-60% of first-year savings; from 2 Nov 2026 negotiation is only for Premium+ members, with no success fee. | Primary: its help centre (2 Nov 2026) |
+| **Complaint Warrior** (preprint, 8 Jul 2026) | A seven-layer multi-agent design for consumer-rights enforcement: intake, company interaction, negotiation, legal workflow. | A design paper, not peer-reviewed; product status and evaluation unknown. | Secondary: search abstract only (the preprint page blocks automated readers) |
+| Merchant-side tools (Fini, Zowie and others) | Automate refunds and disputes for businesses. | They act for the seller. | Not re-checked |
+| **Official channels** | Dubai: the Department of Economy and Tourism's Consumer Rights service (consumerrights.ae). Telecom: TDRA's free dispute service, *after* a complaint to the provider. Federal: Ministry of Economy, 800 1222. | They decide complaints; they do not gather your evidence, chase the seller or verify the payout. | Primary: u.ae consumer-protection page; tdra.gov.ae dispute-resolution page |
 
-## Honest read on novelty
-- Complaint drafting and escalation for consumers already exists (DoNotPay, ClapBack, research prototypes).
-  Do NOT pitch "AI that writes complaints" as new.
-- What I did not find: a consumer-side agent that (a) routes between regulators by jurisdiction, (b) revises
-  its case when the seller changes their story, (c) closes a case only on verified payment, and (d) treats
-  seller messages as hostile input. That is your defensible angle, but absence in a shallow search is not proof.
-  Spend an hour on the primary sources below and on app stores before claiming it.
-- Regulatory risk is real: the DoNotPay order shows regulators punish overclaiming. Keep "not legal advice",
-  no outcome guarantees, and show measured results only.
+No UAE consumer-side dispute agent turned up in this search (web search, GitHub; app stores not searched).
+Absence in a search is not proof; say "we found none", not "there is none".
+
+## What is new in FairClaim, and what is not
+
+Not new, so do not pitch it as new: drafting complaints, escalating them, asking the user to approve, labelling facts with
+their source (Haq does this too), and treating uploaded evidence as data (Haq).
+
+Not found in any product or project above:
+1. **Closing only on verified money**: a case closes when the bank ledger shows the credit, not when the seller says "refunded".
+2. **Seller replies treated as hostile input**, with a measured red-team result (40 attacks, 0 succeed against all layers).
+3. **Revising the case on its own when the seller changes story** (Haq re-plans when the user adds the reply; FairClaim
+   reads the reply, labels the claim and asks the user for the specific evidence that rebuts it).
+4. **Routing by jurisdiction in the UAE**: Dubai's consumer service, a sector regulator, or "no regulator covers this",
+   always after the seller has had its chance.
 
 ## Routing rules vs findings (rules.py)
-- Telecom excluded from Dubai DET: corroborated by multiple guides. TDRA as the right regulator: UNVERIFIED.
-- Airlines: guides point to the Dubai Civil Aviation Authority passenger-rights framework, not DET. Your
-  rules.py sends airlines to a "sector channel", which fits. Name the real channel only once verified.
-- Utilities (electricity/water) and expired food, real estate, cases needing technical expertise: also reported excluded.
-  Add "expired food" and "needs technical expertise" if you widen scope.
-- Core test reported: the business must be DET-licensed. Our `in_dubai` flag is a stand-in for that. The
-  real signal is the trade licence, which an agent would have to look up, so make it an explicit "uncertain"
-  fact rather than assuming.
-- Banks and cybercrime: reported out of scope.
-- Primary sources to check: consumerrights.gov.ae and its eligibility page, the DCAA passenger-rights directive,
-  the call centre 600 545 555 (reported) for eligibility questions.
 
-## Design lessons to adopt
-1. Duplicate flooding: a CFPB-related article reports regulators worry that agents will spam complaint systems.
-   Add a rate limit and one-open-complaint-per-case rule to the agent, and say so in the pitch.
-2. A wrong refund approval can trigger a chargeback (merchant side); on the consumer side the mirror risk is a
-   false claim. Keep the verified/claimed labels visible in the UI.
-3. Avoid DoNotPay's trap: publish the benchmark, including the held-out 63% result, instead of headline claims.
+| Rule in the code | Status |
+|---|---|
+| Telecom goes to a sector channel, not DET | Consistent. TDRA's own page: "First, the customer (applicant) must submit a complaint to the service provider", then TDRA. Primary. |
+| Banks go to a sector channel | Consistent with DET's exclusions as quoted by guides and search copies (banks, insurance, real estate, tourism, construction). Secondary: consumerrights.ae refuses automated readers. The bank route (Central Bank / Sanadak) is not verified. |
+| Airlines go to a sector channel | Consistent with "tourism" being excluded. Secondary. The aviation complaint route is not verified. |
+| Utilities excluded | Reported by guides. Secondary. |
+| `in_dubai` stands in for "trader licensed in Dubai" | Guides report the trade licence must be issued in Dubai (not a free zone or another emirate). Secondary. The agent should treat it as "uncertain" until the licence is checked. |
 
-## Next verification tasks (about 1-2 hours)
-- [ ] Read consumerrights.gov.ae eligibility and exclusions directly.
-- [ ] Read the DCAA passenger-rights directive and complaint platform page.
-- [ ] Review DoNotPay's current site and pricing, and AirHelp's scope and fee.
-- [ ] Search app stores and Product Hunt for consumer dispute agents in the UAE and GCC.
-- [ ] Find the Complaint Warrior preprint and read its evaluation.
+## Design lessons kept
+1. Regulators worry that agents will flood complaint systems: the agent caps messages per case and files one regulator
+   complaint per case (rules.py).
+2. The DoNotPay order punishes claims without evidence: say "not legal advice", guarantee nothing, publish the
+   benchmark including the weak results.
 
-## Sources
-- [FTC DoNotPay coverage](https://www.mychesco.com/a/news/national/ftc-cracks-down-on-misleading-ai-robot-lawyer-what-every-consumer-should-know)
-- [FTC final order summary](https://getcoai.com/news/ftc-bans-donotpays-ai-lawyer-claims-and-orders-refunds)
-- [Gulf News: Dubai consumer complaint guide](https://gulfnews.com/living-in-uae/ask-us/how-to-file-a-consumer-complaint-in-dubai-for-overpricing-defective-products-or-poor-service-1.500084491)
-- [Emirates247: DET platform](https://www.emirates247.com/uae-guide/dubai-consumer-complaints-how-to-file-a-complaint-and-get-help-from-det-platform/3647)
-- [Khaleej Times: faulty product complaint](https://khaleejtimes.com/life-and-living/dubai-received-a-faulty-product-how-to-file-a-consumer-complaint?amp=1)
-- [Rocket Money review (Fortunly)](https://fortunly.com/reviews/rocket-money-review)
-- [Complaint Warrior preprint](https://www.preprints.org/manuscript/202607.0600)
-- [CryptoSlate: agents and complaint volumes](https://cryptoslate.com/ai-agents-hijack-online-shopping-forcing-a-6b-merchant-crisis/)
+## Still to check (needs a browser, about 30 minutes)
+- [ ] consumerrights.ae eligibility and exclusions page, read in a browser (it blocks automated readers).
+- [ ] The bank complaint route (Central Bank / Sanadak) and the aviation route.
+- [ ] App stores and Product Hunt for consumer dispute agents in the UAE and GCC.
+- [ ] The Complaint Warrior preprint's evaluation section.
+
+## Sources (read 22 Dec 2026)
+- [FTC: DoNotPay case page](https://www.ftc.gov/legal-library/browse/cases-proceedings/donotpay)
+- [DoNotPay home page](https://donotpay.com/)
+- [Haq on GitHub](https://github.com/Shukla070/Haq)
+- [AirHelp fees](https://www.airhelp.com/en/our-fees/)
+- [Rocket Money: bill negotiation charge explained](https://help.rocketmoney.com/en/articles/9744474-bill-negotiation-charge-explained)
+- [u.ae: consumer protection](https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection)
+- [TDRA: dispute resolution with service providers](https://tdra.gov.ae/en/Services/dispute-resolution-with-service-providers)
+- [Complaint Warrior preprint](https://www.preprints.org/manuscript/202607.0600) (abstract via search only)
+- Secondary, for DET exclusions: [Gulf News guide](https://gulfnews.com/living-in-uae/ask-us/how-to-file-a-consumer-complaint-in-dubai-for-overpricing-defective-products-or-poor-service-1.500084491), [casedaleel guide](https://casedaleel.com/en/guides/uae-consumer-complaint-where-to-complain/)

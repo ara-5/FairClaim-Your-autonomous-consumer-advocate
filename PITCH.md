@@ -18,12 +18,13 @@ may not even cover the case. Most people give up.
 ## 3. Why existing tools don't fix it
 | | Drafts a complaint | Picks the right regulator | Adapts when the seller changes story | Closes only on verified payment | Treats seller text as hostile |
 |---|---|---|---|---|---|
-| Chat assistant | yes | no | no | no | no |
-| Complaint generators | yes | partly | no | no | no |
-| **FairClaim** | yes | yes | yes | yes | yes |
+| Chat assistant | yes | if you ask | if you paste it | no | no |
+| Haq (open source, India) | yes | India only | when you add the reply | no | uploads only |
+| **FairClaim** | yes | yes, UAE | yes | yes | yes, red-teamed |
 
-Honesty note on the slide footer: "Based on a first-pass review of DoNotPay, Rocket Money and others; see COMPETITORS.md."
-**[TODO: finish the competitor review against primary sources before showing this table.]**
+Footer on the slide: "From each product's own pages, 22 Dec 2026." Primary-source review done (COMPETITORS.md): Haq is the
+closest project and shares the approval-first design; AirHelp (flights, 35% fee) and DoNotPay cover other ground. We found
+no UAE consumer-side agent; say "we found none", not "there is none".
 
 ## 4. What FairClaim does (the loop)
 Notice -> Assess -> Ask you for missing proof -> Draft (you approve) -> Follow up -> Escalate -> **Verify money arrived** -> Close.

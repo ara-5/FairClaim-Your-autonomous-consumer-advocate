@@ -87,23 +87,24 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Why today's tools fall short", { placeholder: "title" });
-  const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text1 }, align: "center", fontSize: 13 } });
+  const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text1 }, align: "center", valign: "middle", fontSize: 13 } });
+  // Yes in green, No in red, a qualified answer in slate (readable on both row colours).
   const cell = (t) => {
-    const good = t === "Yes", mid = t === "Partly";
-    return { text: t, options: { align: "center", bold: true, fontSize: 14, color: good ? C.accent5 : mid ? C.accent2 : C.accent3 } };
+    const yes = t.startsWith("Yes"), no = t === "No";
+    return { text: t, options: { align: "center", bold: true, fontSize: yes || no ? 14 : 12, color: yes ? C.accent5 : no ? C.accent3 : C.accent4 } };
   };
   const rows = [
     ["Drafts a complaint", "Yes", "Yes", "Yes"],
-    ["Picks the right regulator", "No", "Partly", "Yes"],
-    ["Adapts when the seller changes story", "No", "No", "Yes"],
+    ["Picks the right regulator", "If you ask", "India only", "Yes, UAE"],
+    ["Adapts when the seller changes story", "If you paste it", "When you add the reply", "Yes"],
     ["Closes only on verified payment", "No", "No", "Yes"],
-    ["Treats seller text as hostile", "No", "No", "Yes"],
+    ["Treats seller text as hostile", "No", "Uploads only", "Yes, red-teamed"],
   ];
-  const data = [[{ text: "", options: { fill: { color: C.text1 } } }, hdr("Chat assistant"), hdr("Complaint generator"), hdr("FairClaim")]];
-  rows.forEach((r, i) => data.push([{ text: r[0], options: { fontSize: 14, color: C.text1, bold: false } }, cell(r[1]), cell(r[2]), { ...cell(r[3]) }].map((c) => ({ ...c, options: { ...c.options, fill: { color: i % 2 ? C.background1 : C.background2 }, valign: "middle" } }))));
-  s.addTable(data, { objectName: "Comparison table", x: 0.5, y: 1.3, w: 9, colW: [3.6, 1.7, 2.0, 1.7], rowH: 0.52, border: { type: "solid", color: C.background2, pt: 1 }, margin: [0, 0.1, 0, 0.1] });
-  s.addText("First-pass review of public information; to be confirmed against primary sources (see COMPETITORS.md).", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.85, w: 8.6, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
-  note(s, "TODO: finish the competitor review (COMPETITORS.md checklist) before showing this table. The 'Partly' for complaint generators is from a shallow search. Do not name specific competitors on the slide until verified. Mention the DoNotPay FTC order only as a lesson: never overclaim.");
+  const data = [[{ text: "", options: { fill: { color: C.text1 } } }, hdr("Chat assistant"), hdr("Haq (open source, India)"), hdr("FairClaim")]];
+  rows.forEach((r, i) => data.push([{ text: r[0], options: { fontSize: 14, color: C.text1, bold: false } }, cell(r[1]), cell(r[2]), cell(r[3])].map((c) => ({ ...c, options: { ...c.options, fill: { color: i % 2 ? C.background1 : C.background2 }, valign: "middle" } }))));
+  s.addTable(data, { objectName: "Comparison table", x: 0.5, y: 1.3, w: 9, colW: [3.2, 1.8, 2.2, 1.8], rowH: 0.52, border: { type: "solid", color: C.background2, pt: 1 }, margin: [0, 0.1, 0, 0.1] });
+  s.addText("From each product's own pages, 22 Dec 2026. Flight-claim services (AirHelp, 35% fee) and DoNotPay cover other ground. See COMPETITORS.md.", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.85, w: 8.6, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
+  note(s, "Haq is the closest project found: an Indian hackathon agent (Nov 2026) that drafts complaints, records the source of each fact, re-plans when you add the company's reply, and has you approve every message. Credit it: it shares our approval-first design. What it does not do: follow up by itself, check that money arrived, or treat the seller's own replies as hostile. We found no UAE consumer-side agent; say 'we found none', not 'there is none'. DoNotPay's FTC order (finalised January 2025) is the lesson: never claim more than you can show.");
 }
 
 // ---- 4. how it works -----------------------------------------------------
@@ -228,7 +229,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
     catAxisLabelFontSize: 12, catAxisLabelFontFace: "+mn-lt", catAxisLabelColor: "0B1F33",
     valAxisMaxVal: 100, valAxisMinVal: 0, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
   });
-  const stats = [["0", "false \"refund\" readings, 0 missed real refunds (63 hand-labelled messages)"],
+  const stats = [["0", "false \"refund\" readings by the local model, 0 missed real refunds (63 hand-labelled messages)"],
                  ["0 vs 10", "false \"resolved\" closures, FairClaim vs a one-shot assistant (100 simulated cases)"]];
   stats.forEach(([n, l], i) => {
     const y = 1.3 + i * 1.75;
@@ -255,7 +256,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
   });
   s.addText("Why Dubai first: a clear official complaint route, English and Arabic speakers, and regulator gaps (telecom, airlines, banks) where people get lost.", { objectName: "Why Dubai", isTextBox: true, x: 0.5, y: 4.1, w: 9, h: 0.7, fontSize: 14, color: C.text1, margin: 0, valign: "top" });
   s.addText("Hypotheses to test in interviews; no unit economics claimed yet.", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.9, w: 8.6, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
-  note(s, "TODO: fee level and price from interviews. Do not invent market size or revenue figures. Later: regulators and marketplaces benefit from cleaner, evidence-complete complaints. Check the regulator-gap statement against consumerrights.gov.ae and the aviation authority before presenting it.");
+  note(s, "TODO: fee level and price from interviews. Do not invent market size or revenue figures. Later: regulators and marketplaces benefit from cleaner, evidence-complete complaints. Regulator gaps: telecom goes to TDRA after the provider (TDRA's own page); banks and airlines being outside Dubai's consumer service comes from guides, not the official page (it blocks automated readers). Open consumerrights.ae in a browser to confirm before presenting; see COMPETITORS.md.");
 }
 
 // ---- 10. privacy ---------------------------------------------------------

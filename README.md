@@ -8,7 +8,7 @@ A personal consumer-advocate agent. You tell it one sentence. It owns the disput
 
 *Built for the Dubai Chamber of Digital Economy AI Agents Championship · Best Personal AI Agent*
 
-[![tests](https://img.shields.io/badge/tests-53%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F40%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
+[![tests](https://img.shields.io/badge/tests-66%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F40%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
 
 [![FairClaim demo: click for the full video](docs/demo.gif)](docs/demo_narrated_draft.mp4)
 
@@ -167,11 +167,11 @@ Everything below uses simulated sellers: the same author wrote both sides, so th
 
 | | One-shot assistant | FairClaim, known phrasing | FairClaim, unseen phrasing |
 |---|---|---|---|
-| Right outcome | 21-31% | 100% | 63-76% with fixed rules; 100% with a local model* |
+| Right outcome | 26-39% (known), 16-29% (unseen) | 100% | 63-76% with fixed rules; 100% with a local model* |
 | False "resolved" with no money | 10 | **0** | **0** |
 | Data leaks / wrong regulator filings | n/a | **0 / 0** | **0 / 0** |
 
-*Safety numbers (false closures, leaks, wrong filings) stayed at zero on every one of 12 seeds (known and unseen phrasing), where unseen-phrasing accuracy for the fixed rules ranged 63-76%. The 100% local-model figure covers only about 15 unique easy paraphrases, so do not quote it alone.*
+*Safety numbers (false closures, leaks, wrong filings) stayed at zero on every one of 13 seeds, 0 to 12 (known and unseen phrasing), where unseen-phrasing accuracy for the fixed rules ranged 63-76% (re-run 22 Dec 2026). The 100% local-model figure covers only about 15 unique easy paraphrases, so do not quote it alone.*
 
 **Harder, hand-labelled test: 24 fresh seller messages** (slang, typos, French, Arabic, negations) written before the prompt was tuned:
 
@@ -189,7 +189,7 @@ The rules gained Arabic keywords after a demo exposed a gap, so their Arabic ite
 pip install -r requirements.txt
 python -m fairclaim demo                       # the laptop case in your terminal
 python -m uvicorn fairclaim.server:app         # UI at http://127.0.0.1:8000
-python -m pytest -q                            # 53 tests
+python -m pytest -q                            # 66 tests
 python -m fairclaim redteam                    # the attack matrix above
 python -m fairclaim bench 100                  # 100 synthetic disputes vs a one-shot baseline
 python -m fairclaim bench 100 --seed 3 --unseen   # held-out seller phrasing, any seed

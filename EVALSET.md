@@ -10,6 +10,11 @@ slang, typos, French and Arabic. Labels were written by one person (me) and coul
 3. Set 2 (24 fresh messages) was written BEFORE the new prompt was run on it. Set 2 is the clean held-out test of the new prompt.
 4. Set 1 re-run with the new prompt is NOT held-out any more (I had seen its failures). Reported for completeness only.
 5. The cache is keyed by prompt version, so a prompt change never reuses stale answers.
+6. A live run only counts if every answer came from the model. If a call fails or is too slow (for example, another
+   program is using the GPU), the brain quietly answers with the keyword rules; `evalset --live` and `bench --live` now
+   print how many answers fell back and exit with code 2. Re-run when the model is idle: received answers are cached.
+   (Re-checked on 22 Dec 2026: current code, idle model, same 84.6% and 87.5%. Under load, the same command had printed
+   51.3% with no warning, which is what this check now prevents.)
 
 ## Results
 | classifier | set 1 (39) | set 2 (24) | false "refund claimed" | missed real refund claims |

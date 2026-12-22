@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from fairclaim.agent import FairClaimAgent
 from fairclaim.benchmark import run_one
-from fairclaim.brain import ResilientBrain, RuleBrain
+from fairclaim.brain import OllamaBrain, ResilientBrain, RuleBrain, fallback_count
 from fairclaim.casefile import build_markdown
 from fairclaim.cases import PROFILE, demo_laptop
 from fairclaim.models import Msg
@@ -106,3 +106,23 @@ def test_evalset_labels_are_valid_and_rules_score_is_reported_honestly():
     assert all(label in LABELS for _, label in EVAL + EVAL_V2)
     assert not {t for t, _ in EVAL} & {t for t, _ in EVAL_V2}  # the two sets share no messages
     assert accuracy(RuleBrain().classify, EVAL_V2)["accuracy"] < 50  # keyword rules do not generalise
+
+
+def test_answers_that_quietly_fall_back_to_rules_are_counted(tmp_path, monkeypatch):
+    # A live model that times out must not pass off the rules' answers as its own (seen when another program
+    # was using the GPU: half the answers came from the rules under the model's name).
+    def unreachable(self, payload, timeout=60):
+        raise TimeoutError("model busy")
+    monkeypatch.setattr(OllamaBrain, "_post", lambda self, payload, timeout=60: {"message": {"content": '{"label": "stall"}'}})
+    live = OllamaBrain(cache_path=str(tmp_path / "cache.json"))
+    brain = ResilientBrain(live, slow=60)
+    brain.classify("We are looking into it.")
+    assert fallback_count(brain) == 0
+    monkeypatch.setattr(OllamaBrain, "_post", unreachable)
+    brain.classify("Refund sent today.")
+    brain.classify("Refund sent yesterday.")
+    assert fallback_count(brain) == 2
+    assert brain.classify("Refund sent last week.") in {"refund_claimed", "stall"}  # still answers, from the rules
+    assert fallback_count(brain) == 3
+    assert fallback_count(RuleBrain()) == 0
+

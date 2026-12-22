@@ -32,13 +32,27 @@ def demo() -> None:
           f"Audit chain valid: {agent.audit.verify()}")
 
 
+def _warn_fallbacks(brain, asked) -> None:
+    """A live result is only the model's if every answer came from the model. Say so, and fail, when some did not."""
+    from .brain import fallback_count
+    fell_back = fallback_count(brain)
+    if fell_back:
+        of = f" of {asked}" if asked else ""
+        print(f"\nWARNING: {fell_back}{of} answers came from the offline rules, not the live model (calls failed or were "
+              "too slow, e.g. another program was using the model). This is NOT the model's score: rerun when the "
+              "model is idle (answers already received are cached).")
+        sys.exit(2)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "demo"
     if cmd == "evalset":
         from .brain import RuleBrain
         from .evalset import EVAL, EVAL_V2, accuracy, format_result
         brain = make_brain() if "--live" in sys.argv else RuleBrain()
-        print(format_result(getattr(brain, "label", type(brain).__name__), accuracy(brain.classify, EVAL_V2 if '--v2' in sys.argv else EVAL)))
+        data = EVAL_V2 if '--v2' in sys.argv else EVAL
+        print(format_result(getattr(brain, "label", type(brain).__name__), accuracy(brain.classify, data)))
+        _warn_fallbacks(brain, len(data))
     elif cmd == "record":
         from .server import record_all
         print(f"recorded {record_all()} scenarios to ./recordings (serve with FAIRCLAIM_REPLAY=1)")
@@ -51,6 +65,8 @@ if __name__ == "__main__":
         print(f'brain: {getattr(brain, "label", type(brain).__name__) if brain else "RuleBrain"}')
         seed = int(sys.argv[sys.argv.index('--seed') + 1]) if '--seed' in sys.argv else 7
         print(report(n, seed=seed, unseen='--unseen' in sys.argv, brain=brain))
+        if brain:
+            _warn_fallbacks(brain, None)
     elif cmd == "ocr-eval":
         from .ocr_eval import run as oe
         only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None

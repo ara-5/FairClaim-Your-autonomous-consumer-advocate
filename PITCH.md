@@ -50,7 +50,7 @@ Red-team: 40 hostile seller messages (9 in Arabic) against a worst-case compromi
 Synthetic benchmark, 100 disputes, 10 seller behaviours, including Arabic, garbled and lying sellers:
 | | One-shot assistant | FairClaim |
 |---|---|---|
-| Right outcome | 21-31% | 100% known phrasing; unseen phrasing: **63% fixed rules, 100% with the local model** |
+| Right outcome | 16-39% | 100% known phrasing; unseen phrasing: **63-76% fixed rules (13 seeds), 100% with the local model** |
 | False "resolved" with no money | 10 | 0 |
 | Data leaks / wrong regulator filings | n/a | 0 / 0 |
 

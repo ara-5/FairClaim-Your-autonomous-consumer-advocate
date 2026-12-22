@@ -65,9 +65,13 @@ def test_resilient_brain_treats_slow_calls_as_failures():
     assert b.degraded
 
 
-def test_replay_mode_serves_recordings_without_running_the_agent(monkeypatch):
+def test_replay_mode_serves_recordings_without_running_the_agent(monkeypatch, tmp_path):
     import fairclaim.server as server
+    # Record into a temporary folder: the committed recordings are what the stage demo replays,
+    # and a test run must never overwrite them (it did, with "OCR unavailable" fixture text).
+    monkeypatch.setattr(server, "RECORDINGS", tmp_path)
     server.record_all()
+    assert len(list(tmp_path.glob("*.json"))) == len(server.all_scenarios())
     monkeypatch.setattr(server, "REPLAY", True)
     monkeypatch.setattr(server, "execute", lambda sid: (_ for _ in ()).throw(AssertionError("agent must not run")))
     c = TestClient(server.app)

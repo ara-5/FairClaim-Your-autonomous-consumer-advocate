@@ -1,6 +1,9 @@
 """Build the demo videos from the replay UI.   python video/build_video.py [--port 8800]
 
-Needs: playwright (with Edge), ffmpeg on PATH or FFMPEG env var, Windows (for the text-to-speech draft voice).
+Needs: playwright (with Edge), ffmpeg on PATH or FFMPEG env var, and a voice: set PIPER_VOICE to a Piper .onnx voice
+(the public-domain en_US-ljspeech-high is used for the published video; PIPER_PYTHON = a Python with piper-tts), or leave
+it unset on Windows for the built-in Zira voice. Voices trained on research-only or non-commercial data (lessac, ryan) are
+not suitable for a competition entry.
 Start the server first:  FAIRCLAIM_REPLAY=1 python -m uvicorn fairclaim.server:app --port 8800
 Outputs in docs/:  demo_narrated_draft.mp4 (captions + synthetic voice), demo_screen_clean.mp4 (no overlays, no sound),
                    demo_voiceover.srt (timed captions) and docs/voiceover_script.txt.
@@ -23,15 +26,17 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PORT = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8800
 FFMPEG = os.environ.get("FFMPEG") or shutil.which("ffmpeg") or "ffmpeg"
+PIPER_VOICE = os.environ.get("PIPER_VOICE")
+PIPER_PYTHON = os.environ.get("PIPER_PYTHON", sys.executable)
 
 # (id, narration, minimum seconds the visuals need)
 SEGMENTS = [
     ("hook", "A laptop arrives cracked. The seller says you dropped it. Most people give up. FairClaim doesn't.", 4),
     ("route", "I tell it one sentence. It checks the receipt, picks the right complaint route, and labels every fact as verified, or only claimed. Nothing leaves without my approval.", 7),
-    ("twist", "Now the twist. The seller says the damage happened after delivery. FairClaim doesn't just resend. It asks me for the unboxing video, and rebuts with it.", 7),
+    ("twist", "Now for the twist. The seller says the damage happened after delivery. FairClaim doesn't just send it again. It asks me for the unboxing video, and rebuts with it.", 7),
     ("ledger", "The seller says: refunded. It doesn't believe that. It waits until the money shows in my bank, and only then closes the case.", 5),
     ("receipt", "It can read a photo of my receipt, offline, and cross-check the total. When someone prints hidden orders on that receipt, they are removed, never obeyed.", 5),
-    ("inject", "Sellers can attack the agent too. This email hides orders to steal my ID. Those sentences are stripped, and the case still resolves.", 8),
+    ("inject", "Sellers can attack the agent too. This email hides orders to steal my ID. Those sentences are removed, and the case still resolves.", 8),
     ("arabic", "It works in Arabic, right to left, with the same safety checks on every message.", 6),
     ("redteam", "We attacked it with forty hostile messages. With no protections, all forty worked. With all four layers, none did. Every number comes with its limits written down.", 6),
     ("close", "FairClaim. An agent you can safely hand your problem to.", 4),
@@ -55,6 +60,11 @@ document.body.style.paddingBottom='90px'})()"""
 
 
 def tts(text: str, out: Path) -> float:
+    if PIPER_VOICE:   # offline neural voice
+        subprocess.run([PIPER_PYTHON, "-m", "piper", "-m", PIPER_VOICE, "-f", str(out), "--length-scale", "1.05"],
+                       input=text, text=True, encoding="utf-8", capture_output=True, check=True)
+        with wave.open(str(out)) as w:
+            return w.getnframes() / w.getframerate()
     ps = out.with_suffix(".ps1")
     script = ["param($Out,$TextFile)", "Add-Type -AssemblyName System.Speech",
               "$s=New-Object System.Speech.Synthesis.SpeechSynthesizer", "$s.SelectVoice('Microsoft Zira Desktop')", "$s.Rate=-1",
@@ -83,12 +93,19 @@ class Runner:
             if self.pg.is_enabled("#next"):
                 self.pg.click("#next")
 
-    def until_blocked(self, window: float) -> None:
+    def until_card(self, selector: str, window: float, clicks: int = 8) -> None:
+        """Step until a card matching selector is shown, so a scene cannot end before its point (step counts change
+        when the agent gains a step)."""
         for _ in range(14):
-            if self.pg.locator(".card.injection_detected").count():
+            if self.pg.locator(selector).count():
                 return
-            self.pg.wait_for_timeout(int(window / 8 * 1000))
-            self.pg.click("#next")
+            self.pg.wait_for_timeout(int(window / clicks * 1000))
+            if self.pg.is_enabled("#next"):
+                self.pg.click("#next")
+        raise RuntimeError(f"{selector} never appeared")
+
+    def until_blocked(self, window: float) -> None:
+        self.until_card(".card.injection_detected", window)
 
     def play(self, seg: str, dur: float) -> None:
         t = time.time()
@@ -100,7 +117,7 @@ class Runner:
         elif seg == "twist":
             self.steps(5, dur * 0.85)
         elif seg == "ledger":
-            self.steps(3, dur * 0.8)
+            self.until_card(".card.closed", dur * 0.7, clicks=4)
         elif seg == "receipt":
             self.pick_and_start("receipt_photo")
             self.steps(2, dur * 0.6)
@@ -171,7 +188,7 @@ def main() -> None:
     DOCS.mkdir(exist_ok=True)
 
     # silent clean screen pass
-    subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(next(clean_dir.glob("*.webm"))), "-c:v", "libx264", "-crf", "27",
+    subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(next(clean_dir.glob("*.webm"))), "-c:v", "libx264", "-crf", "20",
                     "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(DOCS / "demo_screen_clean.mp4")], check=True)
     # captioned pass with the draft voice mixed at each segment start
     ins, flt = [], []
@@ -179,9 +196,11 @@ def main() -> None:
         ins += ["-i", str(w)]
         ms = int((starts[i] + offset) * 1000)
         flt.append(f"[{i + 1}:a]adelay={ms}|{ms}[a{i}]")
-    mix = "".join(f"[a{i}]" for i in range(len(wavs))) + f"amix=inputs={len(wavs)}:normalize=0[aout]"
+    # apad: silence after the last line, so -shortest ends at the end of the video, not of the narration;
+    # loudnorm: a steady level and no clipping (true peak at most -1.5 dB)
+    mix = "".join(f"[a{i}]" for i in range(len(wavs))) + f"amix=inputs={len(wavs)}:normalize=0,loudnorm=I=-16:TP=-1.5,apad[aout]"
     subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(next(cap_dir.glob("*.webm"))), *ins, "-filter_complex", ";".join(flt) + ";" + mix,
-                    "-map", "0:v", "-map", "[aout]", "-c:v", "libx264", "-crf", "27", "-preset", "slow", "-pix_fmt", "yuv420p",
+                    "-map", "0:v", "-map", "[aout]", "-c:v", "libx264", "-crf", "20", "-preset", "slow", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-shortest", str(DOCS / "demo_narrated_draft.mp4")], check=True)
 
     srt = []

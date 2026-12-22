@@ -23,7 +23,13 @@ _SKIP_NAME = re.compile(r"receipt|invoice|tax|date|total|thank|vat|trn|tel|phone
 
 
 def ocr_available() -> bool:
-    return sys.platform == "win32" and _PS1.exists()
+    if sys.platform != "win32" or not _PS1.exists():
+        return False
+    try:
+        import PIL  # noqa: F401  (ocr() enlarges the image with Pillow; without it every read fails quietly)
+    except ImportError:
+        return False
+    return True
 
 
 def ocr(path: str) -> str | None:

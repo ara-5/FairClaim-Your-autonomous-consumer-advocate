@@ -126,3 +126,11 @@ def test_answers_that_quietly_fall_back_to_rules_are_counted(tmp_path, monkeypat
     assert fallback_count(brain) == 3
     assert fallback_count(RuleBrain()) == 0
 
+
+
+def test_receipt_ocr_is_not_reported_available_without_pillow(monkeypatch):
+    # ocr() needs Pillow; without it every read failed quietly while the stage check said "OCR available".
+    import sys
+    from fairclaim import receipt
+    monkeypatch.setitem(sys.modules, "PIL", None)   # makes "import PIL" raise ImportError
+    assert receipt.ocr_available() is False

@@ -12,7 +12,7 @@ A personal consumer-advocate agent. You tell it one sentence. It owns the disput
 
 [![FairClaim demo: click for the full video](docs/demo.gif)](docs/demo_narrated_draft.mp4)
 
-**[▶ Watch the full demo (1:43, draft voice)](docs/demo_narrated_draft.mp4)** · [Pitch deck](deck/FairClaim_pitch.pptx) · [Video script and clean screen cut](VIDEO_SCRIPT.md) · [Red-team results](REDTEAM.md) · [Evaluation protocol](EVALSET.md)
+**[▶ Watch the full demo (1:28, narrated)](docs/demo_narrated_draft.mp4)** · [Summary report](SUBMISSION.md) · [Pitch deck](deck/FairClaim_pitch.pptx) ([PDF](deck/FairClaim_pitch.pdf)) · [Video script and clean screen cut](VIDEO_SCRIPT.md) · [Red-team results](REDTEAM.md) · [Evaluation protocol](EVALSET.md)
 
 </div>
 
@@ -254,8 +254,8 @@ We would rather you hear these from us:
 - **The inbox adapter has not touched a live mailbox.** Tests use fake IMAP/SMTP servers.
 - **Case strength is a checklist with judgment-call weights**, not fitted to real outcomes.
 - **Small, single-labeller language test.** 24 messages, labelled by one person.
-- **Routing rules come from secondary notes** and must be verified against the official Dubai Consumer Rights and sector-regulator sites before any real use.
-- **Competitor comparison is a first-pass review**, not a finished one ([COMPETITORS.md](COMPETITORS.md) lists what to verify).
+- **Routing is partly verified.** Telecom (TDRA, after a complaint to the provider) is confirmed on TDRA's own page; which sectors fall outside Dubai's consumer service comes from guides, because consumerrights.ae refuses automated readers. Verify in a browser before any real use ([COMPETITORS.md](COMPETITORS.md)).
+- **Competitor review** was checked against each product's own pages on 22 Dec 2026; app stores were not searched ([COMPETITORS.md](COMPETITORS.md)).
 - **Not legal advice**, and no outcome is guaranteed.
 
 ## Roadmap

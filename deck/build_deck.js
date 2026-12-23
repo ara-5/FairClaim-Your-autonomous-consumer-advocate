@@ -27,7 +27,7 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "FairClaim: pitch";
-pres.author = "FairClaim";
+pres.author = "Athira Anil Kumar";
 const C = pres.SchemeColor;
 
 // ---- layouts -------------------------------------------------------------
@@ -55,8 +55,9 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("FairClaim", { objectName: "Title", isTextBox: true, x: 0.7, y: 1.3, w: 8.6, h: 1.2, fontFace: THEME.headFontFace, fontSize: 60, bold: true, color: C.background1, margin: 0 });
   s.addText("The agent that gets your money back, and never trusts what it reads.", { objectName: "Tagline", isTextBox: true, x: 0.7, y: 2.6, w: 8, h: 0.9, fontSize: 24, color: C.accent2, margin: 0 });
+  s.addText("Athira Anil Kumar", { objectName: "Entrant", isTextBox: true, x: 0.7, y: 4.05, w: 8.6, h: 0.4, fontSize: 18, bold: true, color: C.background1, margin: 0 });
   s.addText("Best Personal AI Agent  |  Dubai AI Agents Championship", { objectName: "Category", isTextBox: true, x: 0.7, y: 4.5, w: 8.6, h: 0.4, fontSize: 14, color: C.accent6, margin: 0 });
-  note(s, "Say your name, then one line: 'FairClaim takes a consumer dispute off your hands and owns it until the money is back.' Add your name to this slide before submitting.");
+  note(s, "Say your name, then one line: 'FairClaim takes a consumer dispute off your hands and owns it until the money is back.'");
 }
 
 // ---- 2. problem ----------------------------------------------------------

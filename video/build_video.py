@@ -3,7 +3,7 @@
 Needs: playwright (with Edge), ffmpeg on PATH or FFMPEG env var, and a voice: set PIPER_VOICE to a Piper .onnx voice
 (the public-domain en_US-ljspeech-high is used for the published video; PIPER_PYTHON = a Python with piper-tts), or leave
 it unset on Windows for the built-in Zira voice. Voices trained on research-only or non-commercial data (lessac, ryan) are
-not suitable for a competition entry.
+not suitable for a published video.
 Start the server first:  FAIRCLAIM_REPLAY=1 python -m uvicorn fairclaim.server:app --port 8800
 Outputs in docs/:  demo_narrated_draft.mp4 (captions + synthetic voice), demo_screen_clean.mp4 (no overlays, no sound),
                    demo_voiceover.srt (timed captions) and docs/voiceover_script.txt.

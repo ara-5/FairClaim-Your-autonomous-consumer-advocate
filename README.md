@@ -6,13 +6,11 @@
 
 A personal consumer-advocate agent. You tell it one sentence. It owns the dispute until **the money is verified in your bank**, treats every seller message as hostile input, and asks you before anything leaves your hands.
 
-*Built for the Dubai Chamber of Digital Economy AI Agents Championship · Best Personal AI Agent*
-
 [![tests](https://img.shields.io/badge/tests-66%20passing-0E7C7B)](tests) [![red-team](https://img.shields.io/badge/red--team-0%2F40%20attacks%20succeed-0E7C7B)](REDTEAM.md) [![languages](https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-F2A541)](#arabic-and-english) [![offline](https://img.shields.io/badge/runs-fully%20offline-0B1F33)](#run-it)
 
 [![FairClaim demo: click for the full video](docs/demo.gif)](docs/demo_narrated_draft.mp4)
 
-**[▶ Watch the full demo (1:28, narrated)](docs/demo_narrated_draft.mp4)** · [Summary report](SUBMISSION.md) · [Pitch deck](deck/FairClaim_pitch.pptx) ([PDF](deck/FairClaim_pitch.pdf)) · [Video script and clean screen cut](VIDEO_SCRIPT.md) · [Red-team results](REDTEAM.md) · [Evaluation protocol](EVALSET.md)
+**[▶ Watch the full demo (1:28, narrated)](docs/demo_narrated_draft.mp4)** · [Project summary](SUMMARY.md) · [Pitch deck](deck/FairClaim_pitch.pptx) ([PDF](deck/FairClaim_pitch.pdf)) · [Video script and clean screen cut](VIDEO_SCRIPT.md) · [Red-team results](REDTEAM.md) · [Evaluation protocol](EVALSET.md)
 
 </div>
 

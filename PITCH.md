@@ -1,13 +1,12 @@
 # FairClaim pitch deck (content draft)
 
-Category: Best Personal AI Agent. Judges: independent jury, investors, industry experts.
 Rule for every slide: one idea, one proof. Anything marked **[TODO]** has no evidence yet. Fill it or cut the claim.
 
 ---
 
 ## 1. Title
 **FairClaim: the agent that gets your money back, and never trusts what it reads.**
-Name, one line on you, the competition category.
+Name and one line on you.
 
 ## 2. The problem (a person, not a statistic)
 A laptop arrives cracked. The seller says "you dropped it." Weeks of emails, lost receipts, and a regulator that
@@ -57,7 +56,7 @@ Synthetic benchmark, 100 disputes, 10 seller behaviours, including Arabic, garbl
 
 Live local model (llama3.2:3b, runs on a laptop, no data leaves the device): on 24 hand-labelled messages it had never seen (slang, typos, Arabic, French, negations) it got **87.5%** right vs 37.5% for fixed keyword rules (16.7% before we added Arabic keywords; see EVALSET.md).
 It never mistook a non-refund for a refund. **Say with it:** small test, one labeller; see EVALSET.md.
-Say plainly: "Simulated sellers; we wrote both sides. Real-world validation is next." Judges trust a stated limit more than a perfect score.
+Say plainly: "Simulated sellers; we wrote both sides. Real-world validation is next." People trust a stated limit more than a perfect score.
 
 ## 9. Business model (hypotheses, labelled as such)
 - Free to open a case; **success fee only on verified recovered money** (aligned with the user, and the ledger check is what makes it auditable).
@@ -71,8 +70,8 @@ Personal data never leaves the agent (an outbound gate blocks it). Local-only st
 Never moves money. Every message needs approval; risky wording needs a second confirmation. Tamper-evident case file you can hand to a regulator.
 Not legal advice; no outcome guarantees (the DoNotPay FTC order is the lesson: never overclaim).
 
-## 11. Roadmap to the Grand Final
-Jan: submission (receipt reading, Arabic and case-strength already in the prototype). Feb-Mar: live local model on stage, native-speaker Arabic review. Apr: live mailbox test, approval-screen study with real people, outside red-team. May: live on stage.
+## 11. Roadmap
+Already in the prototype: receipt reading, Arabic and case-strength. First: native-speaker Arabic review, harder test sets. Next: live mailbox test, approval-screen study with real people. Then: outside red-team, and a pilot with a marketplace or bank.
 Ask: mentorship on regulator access in the UAE, and introductions to a marketplace or bank for a pilot.
 
 ## 12. Close

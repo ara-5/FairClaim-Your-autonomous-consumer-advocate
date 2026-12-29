@@ -55,8 +55,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("FairClaim", { objectName: "Title", isTextBox: true, x: 0.7, y: 1.3, w: 8.6, h: 1.2, fontFace: THEME.headFontFace, fontSize: 60, bold: true, color: C.background1, margin: 0 });
   s.addText("The agent that gets your money back, and never trusts what it reads.", { objectName: "Tagline", isTextBox: true, x: 0.7, y: 2.6, w: 8, h: 0.9, fontSize: 24, color: C.accent2, margin: 0 });
-  s.addText("Athira Anil Kumar", { objectName: "Entrant", isTextBox: true, x: 0.7, y: 4.05, w: 8.6, h: 0.4, fontSize: 18, bold: true, color: C.background1, margin: 0 });
-  s.addText("Best Personal AI Agent  |  Dubai AI Agents Championship", { objectName: "Category", isTextBox: true, x: 0.7, y: 4.5, w: 8.6, h: 0.4, fontSize: 14, color: C.accent6, margin: 0 });
+  s.addText("Athira Anil Kumar", { objectName: "Author", isTextBox: true, x: 0.7, y: 4.05, w: 8.6, h: 0.4, fontSize: 18, bold: true, color: C.background1, margin: 0 });
   note(s, "Say your name, then one line: 'FairClaim takes a consumer dispute off your hands and owns it until the money is back.'");
 }
 
@@ -239,7 +238,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
     s.addText(l, { objectName: `Stat ${i + 1} label`, isTextBox: true, x: 5.6, y: y + 0.8, w: 3.7, h: 0.7, fontSize: 13, color: C.text1, valign: "top", margin: 0 });
   });
   s.addText("24 fresh messages, one labeller. Rules were 16.7% before Arabic keywords were added later. Simulated sellers. See EVALSET.md.", { objectName: "Footnote", isTextBox: true, x: 0.5, y: 4.85, w: 8.8, h: 0.3, fontSize: 10, italic: true, color: C.accent6, margin: 0 });
-  note(s, "Chart: EVALSET.md set 2 (clean held-out). The model runs locally via Ollama (llama3.2:3b); nothing leaves the device. Say the limits out loud: small test, my own labels, simulated sellers. A judge trusts a stated limit more than a perfect score. TODO: real dispute stories and outside testers.");
+  note(s, "Chart: EVALSET.md set 2 (clean held-out). The model runs locally via Ollama (llama3.2:3b); nothing leaves the device. Say the limits out loud: small test, my own labels, simulated sellers. People trust a stated limit more than a perfect score. TODO: real dispute stories and outside testers.");
 }
 
 // ---- 9. business model ---------------------------------------------------
@@ -276,26 +275,26 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
       { objectName: `Row ${i + 1} text`, isTextBox: true, x: 1.2, y, w: 8.3, h: 0.7, color: C.text1, valign: "middle", margin: 0 });
   });
   s.addText("Not legal advice. No outcome is guaranteed.", { objectName: "Disclaimer", isTextBox: true, x: 0.5, y: 4.85, w: 8.6, h: 0.3, fontSize: 12, bold: true, color: C.accent3, margin: 0 });
-  note(s, "The competition requires protecting personal and confidential data. 'Runs on your device' is true for the local-model option; the cloud-key options send only sanitised seller text, never profile data. The DoNotPay FTC order is why we state 'not legal advice' plainly.");
+  note(s, "Personal and confidential data must be protected. 'Runs on your device' is true for the local-model option; the cloud-key options send only sanitised seller text, never profile data. The DoNotPay FTC order is why we state 'not legal advice' plainly.");
 }
 
 // ---- 11. roadmap ---------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("Roadmap to the Final", { placeholder: "title" });
-  const ms = [["Jan", "Submit prototype, deck and demo video"], ["Feb\u2013Mar", "Live local model on stage, native-speaker Arabic review, harder test sets"],
-              ["Apr", "Live mailbox test, approval-screen study with real people, outside red-team"], ["May", "Live on stage at the Grand Final"]];
-  const w = 9 / 4;
+  s.addText("Roadmap", { placeholder: "title" });
+  const ms = [["First", "Native-speaker Arabic review, harder test sets"], ["Next", "Live mailbox test, approval-screen study with real people"],
+              ["Then", "Outside red-team, and a pilot with a marketplace or bank"]];
+  const w = 9 / ms.length, last = ms.length - 1;
   ms.forEach(([m, t], i) => {
     const x = 0.5 + i * w;
-    box(s, `Milestone ${m}`, { x: x + 0.05, y: 1.4, w: w - 0.1, h: 2.1, fill: { color: i === 3 ? C.accent1 : C.background2 }, rectRadius: 0.1 });
-    s.addText(m, { objectName: `Milestone ${m} month`, isTextBox: true, x: x + 0.25, y: 1.55, w: w - 0.5, h: 0.5, fontSize: 24, bold: true, fontFace: THEME.headFontFace, color: i === 3 ? C.background1 : C.accent1, margin: 0 });
-    s.addText(t, { objectName: `Milestone ${m} text`, isTextBox: true, x: x + 0.25, y: 2.15, w: w - 0.5, h: 1.2, fontSize: 14, color: i === 3 ? C.background1 : C.text1, valign: "top", margin: 0 });
+    box(s, `Milestone ${m}`, { x: x + 0.05, y: 1.4, w: w - 0.1, h: 2.1, fill: { color: i === last ? C.accent1 : C.background2 }, rectRadius: 0.1 });
+    s.addText(m, { objectName: `Milestone ${m} month`, isTextBox: true, x: x + 0.25, y: 1.55, w: w - 0.5, h: 0.5, fontSize: 24, bold: true, fontFace: THEME.headFontFace, color: i === last ? C.background1 : C.accent1, margin: 0 });
+    s.addText(t, { objectName: `Milestone ${m} text`, isTextBox: true, x: x + 0.25, y: 2.15, w: w - 0.5, h: 1.2, fontSize: 14, color: i === last ? C.background1 : C.text1, valign: "top", margin: 0 });
   });
   box(s, "Ask panel", { x: 0.5, y: 3.8, w: 9, h: 1.0, fill: { color: C.text1 }, rectRadius: 0.1 });
   s.addText([{ text: "The ask: ", options: { bold: true, color: C.accent2 } }, { text: "mentorship on UAE regulator access, and an introduction to a marketplace or bank for a pilot.", options: { color: C.background1 } }],
     { objectName: "Ask", isTextBox: true, x: 0.8, y: 3.8, w: 8.4, h: 1.0, fontSize: 16, valign: "middle", margin: 0 });
-  note(s, "Dates follow the published timeline: submission in January 2027, semi-finals Feb-Mar, finalists announced in March, Grand Final in the first week of May 2027. Adjust the ask to what you actually need.");
+  note(s, "Order of the next steps, not dates. Adjust the ask to what you actually need.");
 }
 
 // ---- 12. close -----------------------------------------------------------
@@ -303,7 +302,7 @@ const box = (s, name, opts) => s.addShape(opts.shape || pres.ShapeType.roundRect
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("An agent you can safely hand your problem to.", { objectName: "Closing line", isTextBox: true, x: 0.7, y: 1.4, w: 8.6, h: 1.8, fontFace: THEME.headFontFace, fontSize: 40, bold: true, color: C.background1, margin: 0 });
   s.addText("github.com/ara-5/FairClaim-Your-autonomous-consumer-advocate", { objectName: "Repo link", isTextBox: true, x: 0.7, y: 3.8, w: 8.6, h: 0.4, fontSize: 16, color: C.accent2, margin: 0 });
-  note(s, "Close on the sentence, then stop talking. Offer the live demo and the repo. Confirm the repo is public (or share access) before you put this link in the submission.");
+  note(s, "Close on the sentence, then stop talking. Offer the live demo and the repo. Confirm the repo is public (or share access) before you share this link.");
 }
 
 (async () => {

@@ -6,8 +6,8 @@ Ready-made assets in `docs/` (built by `video/build_video.py`, all from replay m
 |---|---|
 | `demo_screen_clean.mp4` | The screen recording only: no captions, no sound. **Record your own voice over this one.** |
 | `voiceover_script.txt` | The narration with the time each line should start. 1:28 total. |
-| `demo_narrated_draft.mp4` | **The submission video**: same footage with captions and a synthetic voice (Piper, `en_US-ljspeech-high`, public domain). |
-| `demo_voiceover.srt` | Timed English subtitles, for the submission form or a video editor. |
+| `demo_narrated_draft.mp4` | **The main demo video**: same footage with captions and a synthetic voice (Piper, `en_US-ljspeech-high`, public domain). |
+| `demo_voiceover.srt` | Timed English subtitles, for an upload site or a video editor. |
 
 ## Make your own voice-over (about 20 minutes)
 1. Open `demo_screen_clean.mp4` next to `voiceover_script.txt`. Read each line when its time arrives.
@@ -20,7 +20,7 @@ Ready-made assets in `docs/` (built by `video/build_video.py`, all from replay m
 
 `demo_narrated_draft.mp4` is already a complete video. The voice is synthetic: Piper's LJ Speech voice, whose dataset and
 model are public domain (voices trained on research-only or non-commercial data, such as `lessac` or `ryan`, were ruled
-out for a competition entry). Its narration was checked by transcribing the finished video with Whisper: every word
+out for a published video). Its narration was checked by transcribing the finished video with Whisper: every word
 matched apart from "FairClaim" heard as "fair claim", numbers written as digits, and two words in the injection line
 (the captions show them correctly). Record your own voice if you prefer; a real voice is usually more convincing.
 
@@ -56,4 +56,4 @@ PIPER_VOICE=en_US-ljspeech-high.onnx PIPER_PYTHON=<python with piper-tts> python
 - [ ] Replay mode on, internet off, notifications off, no personal tabs visible.
 - [ ] Browser zoom ~110%, window cropped, 1080p.
 - [ ] Audio recorded separately in a quiet room; trim silences.
-- [ ] English captions (the submission is English-only).
+- [ ] English captions.

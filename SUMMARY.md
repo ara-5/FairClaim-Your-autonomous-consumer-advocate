@@ -1,6 +1,6 @@
-# FairClaim: submission summary
+# FairClaim: project summary
 
-**Entrant:** Athira Anil Kumar. **Category:** Best Personal AI Agent. **Code:** this repository (MIT licence).
+**Author:** Athira Anil Kumar. **Code:** this repository (MIT licence).
 
 ## The problem
 
